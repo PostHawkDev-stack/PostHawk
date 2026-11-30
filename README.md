@@ -111,6 +111,8 @@ shared release (see `.gitignore`).
 - docs/BUILD_LOG.md: every step of building PostHawk, and what has been checked and what has not.
 - docs/DEV_NOTES.md: the research page. Every problem met while building PostHawk, its cause and its fix, sorted by
   subject, with what is still not explained and what PostHawk does not do.
+- PROVENANCE.md: where every file comes from, what PostHawk uses that is someone else's (none of it is in this
+  folder), what was read while it was written, and what nobody can prove.
 
 ## The plugins that come with it
 
@@ -145,7 +147,7 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 
 ## What has been checked and what has not
 
-**Checked:** 670 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
+**Checked:** 673 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
 - the show rules, plugins, the funnel and its guard, starting up, the license check and the window logic (with each
   platform's stream and chat side by side on the Plugins page, and the Internet page in groups);
 - the WebSocket client, and the VTube Studio avatar (against a strict stand-in that follows VTube Studio's API documentation);
@@ -188,7 +190,10 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 - the stream's sound coming back by itself after the mixer lets go of it while the encoder is behind;
 - installing the AI Python: fresh, with and without an NVIDIA card, an existing one only completed, Python 3.12
   downloaded and checked against python.org's MD5 sum (with stand-ins: the checks never go online);
-- the release zip: only what may be shared, and no zip when a stream key, a personal path or a Live2D file would go in.
+- the release zip: only what may be shared, and no zip when a stream key, a personal path or a Live2D file would go in;
+- where every file comes from: PROVENANCE.md has a line for every shared file and for no other, the only shared files
+  that are not text are the icon and the intro, and no code file carries anyone else's copyright line or licence
+  heading.
 
 **Seen working on Windows (Python 3.15):**
 - every automatic check, with the real window toolkit (2026-11-29): 609 ran and passed; the other 61 need numpy, OpenCV and Pillow, which only the AI Python has, or another operating system, and are skipped, not failed;
@@ -287,3 +292,4 @@ MIT, see `LICENSE`. PostHawk itself is only our own code. It runs on Python, whi
 separately and which comes with its own license. Plugins are separate pieces: one may need other
 software with its own license, and it says so on the Plugins page ("Needs:"). AI models have their own licenses
 too (Gemma: the Gemma Terms of Use; Kokoro: Apache 2.0), listed in docs/ASSEMBLY_GUIDE.md.
+PROVENANCE.md says where every file comes from, and what was read while PostHawk was written.

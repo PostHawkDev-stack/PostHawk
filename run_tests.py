@@ -22,7 +22,7 @@ ABOUT = {
     "test_guide": "the examples in the plugin guide",
     "test_websocket": "the WebSocket client",
     "test_vtube_studio": "the VTube Studio avatar",
-    "test_release": "MIT license check: the core is only our own code",
+    "test_release": "MIT license check: only our own code, and every shared file accounted for",
     "test_window": "the window and its buttons, and the scene editor",
     "test_helper": "helper programs that run the AI models",
     "test_llama_brain": "the local AI brain (with a stand-in model)",

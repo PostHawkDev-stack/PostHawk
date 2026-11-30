@@ -1529,6 +1529,61 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
   page. And no search can find a name it has not been given: the lists are for your own eye.
 - Nothing in the programs changed.
 
+## Step 86. Where every file comes from: PROVENANCE.md (2026-11-29)
+
+- **You asked (23:20):** "start the provedance.md work for PostHAwk please". It was on your list before
+  publishing, and PostHawk had no such page. A first scan on 2026-11-23 had looked at the avatar engine that
+  was then inside PostHawk (gone since step 65) and asked for this page; it was never written.
+- **What was gone through:** all 171 shared files.
+  - Every text file was searched for copyright lines, licence headings and names, phrases that say something
+    was taken or adapted from elsewhere, and every link.
+  - Every import in every code file was listed.
+  - The three artwork files were opened (the PNG's parts, the seven pictures in the `.ico`, the zip).
+  - This log's "Checked first" parts, and the notes on how each step was done, were read for what had been
+    read while building.
+- **Found:**
+  - No code file names another work as its source, and none carries anyone else's copyright line or licence
+    heading. Outside packages are imported by the helper programs only, as the release checks already hold.
+  - Other people's code had been opened in eight cases, each for a fact, and each already written in this log
+    at its step: SillyTavern's card reader (step 22), faster-whisper (31), Microsoft's sample, a copy of a
+    Windows header and SoundCard (32), edge-tts (54), piper-tts (62), and community tools for Kick (24 and 25).
+    The page puts them in one table, with what was taken from each and where it shows.
+  - Much else was written from general knowledge, with no document on record (the Windows calls for screens
+    and windows, YouTube's RTMPS address, the lines a speech model makes up from silence). The page says so.
+  - Lines from your streams stand as examples in two check files: promotion messages and the AI's own
+    sentences, with every name replaced.
+- **One thing changed in the programs:** the description at the top of `posthawk/spam.py` still gave a
+  promotion site's name the way the bots wrote it (it is a real seller of viewer bots). Step 46 had kept that
+  name out of this log and the checks use a made-up one; the description does now too. Nothing it does
+  changed. (Step 64 of this log quotes one bot's hidden address as it was written. That stays: it is the
+  record.)
+- **New: `PROVENANCE.md`,** in the main folder, in eleven parts: the short answer; who wrote it and how; what
+  is someone else's and is not in the folder; what was read; what came from your streams and files; the
+  artwork; quotations and names; what keeps the page true; what was looked at; what it cannot prove; and a
+  line for every shared file (172 with the page itself).
+- **What it says plainly:**
+  - the code, the checks and the guides were written by an AI assistant, with you directing (docs/DEV_NOTES.md
+    already says so);
+  - the code has not been compared with other programs' code, and cannot be from the build environment;
+  - the licences in docs/ASSEMBLY_GUIDE.md were not looked up again for it;
+  - patents and trade marks were not looked into.
+- **New checks** (`tests/test_release.py`, 3 new):
+  - the page has a line for every shared file and for no other, and the README points to it;
+  - the only shared files that are not text are the icon's two files and the intro;
+  - no code file carries another work's copyright line or licence heading, or says it was adapted or ported
+    from somewhere. The check first shows that it catches four made-up examples and leaves an ordinary
+    sentence alone.
+- **Good to know: a stray file in the PostHawk folder now fails a check.** A file of your own that `.gitignore`
+  does not keep out would go out with the next commit. The check names the file and says what to do. Your
+  testing folder and the ship-ready copy were looked at first: neither has one.
+- **Also changed:** README (Guides, the number and the list of checks, License), `run_tests.py` (the release
+  group is now called "MIT license check: only our own code, and every shared file accounted for"), and
+  docs/DEV_NOTES.md (a note in section 12 and a line in "Still open").
+- **Checked by:** all 673 checks, on Python 3.11, 3.12, 3.13 and 3.14 in the build environment. Each line of
+  the page's file list was checked by a program against the file's real imports, and each statement of the
+  page was read against this log or the file it is about.
+- **Not checked here:** the three new checks on your PC (Still to check, 50).
+
 ## The checks today
 
 | Test file | What it covers | Checks |
@@ -1540,7 +1595,7 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
 | `test_app.py` | the whole show running together, and quick button presses | 14 |
 | `test_launch.py` | starting and closing, missing Python pieces | 4 |
 | `test_guide.py` | the plugin guide's examples, run for real | 3 |
-| `test_release.py` | MIT license, own code only, privacy, avatar and model files kept out, guides | 17 |
+| `test_release.py` | MIT license, own code only, privacy, avatar and model files kept out, guides, and PROVENANCE.md accounting for every shared file | 20 |
 | `test_websocket.py` | the WebSocket client | 14 |
 | `test_vtube_studio.py` | the VTube Studio avatar: movement maths, the plugin, and tidying expressions | 20 |
 | `test_window.py` | the window and its buttons, its icon and its intro, the Log page's stream logs, each platform's stream and chat, the Internet page's groups and its outer wall, the scene editor, screens and windows, PNGtuber and KaliburOfKuda layers, the rig builders, Go live, and the sound mixer | 32 |
@@ -1567,9 +1622,9 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
 | `test_hearing.py` | hearing you, with stand-ins for the speech model and the sound card | 22 |
 | `test_sound.py` | the Studio's sound mixer, the encoder's sound line, and Windows' per-program sound (its parts that run anywhere) | 23 |
 | `test_wall.py` | the funnel's outer wall: PostHawk's copy of the AI Python, the rules, the wall test, the funnel staying closed while it is down, and tools/outer_wall.py (a stand-in Windows; one real copy of this Python) | 23 |
-| **Total** | | **670** |
+| **Total** | | **673** |
 
-All 670 pass in the build environment (step 84 was run on Python 3.11, 3.12, 3.13 and 3.14 there; step 77 was run on Python 3.13 there; step 66 was run on Python 3.13 and 3.12 there; two of them run only on Windows and are skipped elsewhere). The Studio's drawing checks, the hearing helper's checks and the sound mixer's checks need numpy (and OpenCV and Pillow), so they run on 3.13 there and are skipped elsewhere.
+All 673 pass in the build environment (steps 84 and 86 were run on Python 3.11, 3.12, 3.13 and 3.14 there; step 77 was run on Python 3.13 there; step 66 was run on Python 3.13 and 3.12 there; two of them run only on Windows and are skipped elsewhere). The Studio's drawing checks, the hearing helper's checks and the sound mixer's checks need numpy (and OpenCV and Pillow), so they run on 3.13 there and are skipped elsewhere.
 
 ## Still to check on the PC
 
@@ -1626,6 +1681,7 @@ All 670 pass in the build environment (step 84 was run on Python 3.11, 3.12, 3.1
 47. **The stronger promotion check** (new, step 64): a bot's first "share your stream in a Kick community" is left out too (the Log page: "a community to share it in"), and no ordinary chat is.
 48. **Her own words move her** (new, step 66). With KaliburOfKuda 2D open through **Open KaliburOfKuda** and a KaliburOfKuda layer talking with the AI's voice: have the AI answer something funny, something puzzling and a donation. Her mouth should move, a donation should set off flutter, the Log page should say "Her words set her mood: ..." now and then, and KaliburOfKuda's Mood row should follow. Then switch on Settings, **Let the AI move its avatar with short stage directions**, and watch for emotes as she speaks; no asterisks or stage directions may be heard or shown in the captions. Say which moods come too easily or never, so the word lists can be tuned.
 49. **Named addresses** (step 84; its checks seen passing on your PC on 2026-11-29, 23:05: 609 ran, 61 skipped). Nothing to see on screen. The fault itself has never shown on your PC.
+50. **Where every file comes from** (new, step 86). Nothing to see on screen. Run the tests.bat should now say 612 checks ran and 61 were skipped (three more than before, all in "MIT license check: only our own code, and every shared file accounted for").
 
 ## Next steps (from the project plan)
 

@@ -853,6 +853,22 @@ Found by making a release zip, unzipping it into a new folder, and following INS
 - **Inside the file (step 85):** the icon's PNG also carries a signed note saying that Claude provided the
   file. It was left in.
 
+### Saying where every file comes from
+*Step 86, 2026-11-29.*
+
+- **The question before publishing:** can it be said, file by file, where PostHawk comes from?
+- **What made it answerable:** every step of the build log has a "Checked first" part, written at the time. So
+  the list of other people's code that had been opened (eight cases, each for a fact) could be put together
+  from the record, and not from memory.
+- **Found:** no code file carries anyone else's copyright line or licence heading, and the outside packages
+  are only in the helper programs. One description in the code still gave a promotion site's real name, which
+  the checks and the build log had kept out. It is a made-up name now.
+- **What stays open:** the code was written by an AI model, and it has not been compared with other programs'
+  code. `PROVENANCE.md` says so, with the rest of what it cannot prove.
+- **Kept true by:** three checks. Every shared file has its line on the page; nothing but the artwork is not
+  text; no code file carries another work's notice.
+- **How sure:** Checked here only.
+
 ---
 
 ## 13. Dead ends and things taken out
@@ -895,6 +911,7 @@ Found by making a release zip, unzipping it into a new folder, and following INS
 | Super Chats and memberships from the real YouTube; gifted subs and hosts from the real Kick | Not seen. They work the same way as the others in the checks. |
 | The AI's own words moving its avatar (step 66) | Seen working once. The word lists are a first guess and want tuning. |
 | A second PC | Nobody but the owner has installed PostHawk. |
+| A comparison of the code with other programs' code (section 12) | Not run. `PROVENANCE.md` says what was checked in its place, and what cannot be proven. |
 
 docs/BUILD_LOG.md, "Still to check on the PC", has the full list, step by step.
 

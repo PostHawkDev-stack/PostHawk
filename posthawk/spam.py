@@ -10,7 +10,7 @@ The check counts points:
 - each kind of growth offer: 1 (promotion, more or new viewers, a number of followers, money per stream,
   "boost your channel", "best viewers", "your content caught my attention", "help you reach ...", "share your
   stream in a Kick community", "earn per stream");
-- a web address, even with spaces ("streamboo .com", "streamboo com", "... (remove the space)"): 1;
+- a web address, even with spaces ("examplebots .com", "examplebots com", "... (remove the space)"): 1;
 - a bot's way to stop its messages ("type !noads", "to stop receiving messages"): 2.
 Two points or more is promotion spam. One growth word on its own ("how do I get more viewers?") is not.
 

@@ -1,6 +1,7 @@
 """Release checks for sharing PostHawk under the MIT license:
 the app itself is only our own code (on top of Python's standard library), the license file is there,
-private folders stay out of the release, and the guides the README points to exist."""
+private folders stay out of the release, the guides the README points to exist, and PROVENANCE.md says
+where every shared file comes from."""
 import ast
 import json
 import re
@@ -28,7 +29,21 @@ from make_release_zip import release_files  # noqa: E402  (the release zip uses 
 PLUGIN_HELPERS = {p.stem for p in (ROOT / "plugins").glob("*/*.py")}    # a plugin's own helper files
 TOOLS = {p.stem for p in (ROOT / "tools").glob("*.py")}
 PERSONAL_PATH = re.compile(r"(?i)c:[\\/]+users[\\/]+(?![\\/]|you\b|<)")     # C:\Users\<someone>, but not C:\Users\You
-TEXT_FILES = [p for p in release_files() if p.suffix in (".py", ".md", ".json", ".bat", ".txt", "")]
+TEXT_KINDS = (".py", ".md", ".json", ".bat", ".txt", "")                 # "": LICENSE, .gitignore, .gitattributes
+TEXT_FILES = [p for p in release_files() if p.suffix in TEXT_KINDS]
+CODE_KINDS = (".py", ".bat", ".json")
+# What a piece of someone else's work brings with it when it is pasted in: its copyright line, its licence's
+# heading, or a note of where it was found. Put together from pieces, so that this file passes its own check.
+NOTICES = ["copy" + "right (c)", "copy" + "right " + chr(169), "all rights " + "reserved", "spdx-" + "license",
+           "gnu general " + "public license", "apache " + "license, version", "licensed " + "under the",
+           "redistribution and use in " + "source and binary", "stack" + "overflow.com", "gist." + "github"]
+FOUND_ELSEWHERE = re.compile(r"\b(?:adapted|ported|borrowed|lifted)\s+" + "from" + r"\b", re.IGNORECASE)
+
+
+def notices(text):
+    """The signs in this text that something was brought in from another work (an empty list when there are none)."""
+    lower = text.lower()
+    return [n for n in NOTICES if n in lower] + [m.group(0) for m in FOUND_ELSEWHERE.finditer(text)]
 
 
 def top_level_imports(path):
@@ -189,6 +204,52 @@ class ReleaseZip(unittest.TestCase):
     def test_posthawk_itself_would_be_safe_to_share(self):
         import make_release_zip as mrz
         self.assertEqual([(n, why) for n, why in mrz.problems(ROOT) if "private values" not in why], [])
+
+
+class Provenance(unittest.TestCase):
+    """PROVENANCE.md says where every shared file comes from. These keep it true as files come and go."""
+
+    def test_provenance_lists_every_shared_file_and_no_other(self):
+        page = (ROOT / "PROVENANCE.md").read_text(encoding="utf-8")
+        parts = re.split(r"(?m)^## .*Every shared file *$", page)
+        self.assertEqual(len(parts), 2, 'PROVENANCE.md must keep its part "Every shared file"')
+        listed = re.findall(r"(?m)^\| `([^`]+)` \| \S", parts[1])
+        self.assertEqual(len(listed), len(set(listed)), "PROVENANCE.md lists a file twice")
+        shared = {p.relative_to(ROOT).as_posix() for p in release_files()}
+        self.assertEqual(sorted(shared - set(listed)), [],
+                         "these files would be shared, and PROVENANCE.md has no line for them. A file of your own "
+                         "belongs in data/ or outside the PostHawk folder; a file that is new to PostHawk needs its "
+                         'line in PROVENANCE.md, "Every shared file"')
+        self.assertEqual(sorted(set(listed) - shared), [], "PROVENANCE.md lists files that are not here")
+        self.assertTrue("PROVENANCE.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+                        "the README's list of guides must point to PROVENANCE.md")
+
+    def test_the_only_shared_files_that_are_not_text_are_the_artwork(self):
+        """A picture, a sound, a font or a program among the shared files would be someone's work: it has to be
+        accounted for (PROVENANCE.md, "The artwork", and the README's Credits) before it is shared."""
+        not_text = sorted(p.relative_to(ROOT).as_posix() for p in release_files() if p.suffix not in TEXT_KINDS)
+        self.assertEqual(not_text, ["assets/intro.zip", "assets/posthawk.ico", "assets/posthawk.png"],
+                         "the shared files that are not text are no longer just the icon and the intro. Whatever is "
+                         "new has to be accounted for before it is shared; a file of your own belongs in data/ or "
+                         "outside the PostHawk folder")
+        for path in TEXT_FILES:
+            try:
+                path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                self.fail(f"{path.relative_to(ROOT).as_posix()} is not a text file")
+
+    def test_no_code_file_carries_another_works_notice(self):
+        """Our own code needs nobody else's copyright line or licence heading. One of those in a code file would
+        mean something was pasted in, and PROVENANCE.md would no longer be true."""
+        for sample in ("# " + "Copy" + "right (c) 2020 Someone Else", "rem All Rights " + "Reserved.",
+                       "# ad" + "apted from a library", "// SPDX-" + "License-Identifier: MIT"):
+            self.assertTrue(notices(sample), sample)                  # the check really catches one...
+        self.assertEqual(notices("a card imported from a file, and the port the sound is taken from"), [])
+        for path in release_files():
+            if path.suffix in CODE_KINDS:
+                self.assertEqual(notices(path.read_text(encoding="utf-8")), [],
+                                 f"{path.relative_to(ROOT).as_posix()} carries a sign of someone else's work. If "
+                                 "something was brought in, PROVENANCE.md has to say so first")
 
 
 class Guides(unittest.TestCase):
