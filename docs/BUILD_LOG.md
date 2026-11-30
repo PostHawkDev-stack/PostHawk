@@ -1584,6 +1584,35 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
   page was read against this log or the file it is about.
 - **Not checked here:** the three new checks on your PC (Still to check, 50).
 
+
+## Step 87. The licenses looked up again (2026-11-30)
+
+- **You asked:** "yes finish trhe last 4 open prepublish list items". For PostHawk that is one of them: step
+  86 said plainly that the licenses in docs/ASSEMBLY_GUIDE.md had not been looked up again.
+- **Looked up again (2026-11-30),** each on its maker's own page or its page on pypi.org or huggingface.co:
+  llama-cpp-python (MIT), kokoro-onnx (MIT) with onnxruntime (MIT), phonemizer (GPL-3.0 or later) and
+  espeak-ng (GPL), faster-whisper and ctranslate2 (MIT), OpenCV (Apache 2.0), Pillow (MIT-CMU), SpoutGL (BSD),
+  soundcard (BSD 3-clause), edge-tts (LGPL-3.0), piper-tts (GPL-3.0 or later), the gyan.dev FFmpeg builds
+  (GPLv3), the Gemma Terms of Use, Mistral Nemo (Apache 2.0), Kokoro-82M (Apache 2.0), Qwen3-VL-8B-Instruct
+  (Apache 2.0).
+- **Found:** every one is as the guide has it. Nothing had to be corrected.
+- **Made more exact in the guide:**
+  - OpenCV: the package's own build scripts are MIT, and its page says the ready-built files carry FFmpeg
+    under the LGPL. It lives only in the AI Python, as before.
+  - Gemma: the terms page says it was last changed on 2026-04-01 and that the newer Gemma 4 models have a
+    license of their own. Gemma 3, the tested brain, stays under the terms the guide describes.
+- **Noticed, nothing to change:** Mistral's own model list marks Mistral Nemo as retired from its online
+  service. The model file PostHawk's guide names is still published under Apache 2.0.
+- **Not looked up again:** NVIDIA's license for its CUDA packages, VTube Studio's terms, Live2D's terms,
+  ElevenLabs' terms, each Piper voice's own license, and the small packages the voices install beside
+  themselves (aiohttp, pathvalidate, pyopenjtalk-plus, tokenizers). `PROVENANCE.md` says so (sections 3 and 10).
+- **The credits were read once more** (README, "Credits"): the icon and the intro are both said to be
+  AI-generated, each tool is named, and the line that neither xAI nor Anthropic endorses PostHawk is there.
+  Nothing to change.
+- **Changed:** `docs/ASSEMBLY_GUIDE.md` (two lines), `PROVENANCE.md` (two statements), this log. Nothing in the
+  programs or the checks changed: still 673.
+- **Checked by:** all 673 checks, run again on the final files.
+
 ## The checks today
 
 | Test file | What it covers | Checks |

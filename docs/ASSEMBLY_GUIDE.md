@@ -184,7 +184,7 @@ Python 3.12 is a safe choice because these packages are published for it. The co
 - What it is for:       writes the replies
 - Official source:      Google publishes its Gemma models on its Hugging Face page, https://huggingface.co/google , and on Kaggle. The plugin needs the `.gguf` format. Google publishes some Gemma 3 models in that format itself, and community members convert others. A community conversion is someone else's file and may add its own terms.
 - How to recognize it:  the tested file is `google_gemma-3-12b-it-Q4_K_M.gguf`, 7,300,575,264 bytes. "it" means the instruction-tuned version, the one that chats. "Q4_K_M" says how strongly it is compressed.
-- License:              the Gemma Terms of Use, https://ai.google.dev/gemma/terms , together with Google's Gemma Prohibited Use Policy.
+- License:              the Gemma Terms of Use, https://ai.google.dev/gemma/terms , together with Google's Gemma Prohibited Use Policy. (Looked up again 2026-11-30: that page says it was last changed on 2026-04-01, and that the newer Gemma 4 models have a license of their own. Gemma 3 stays under these terms.)
   - The terms say Google claims no rights in what you generate with it.
   - Anyone who shares the model file must pass these terms on with it. PostHawk never ships it.
   - The terms also count giving people remote access to the model as sharing it. Viewers talking to it through chat may count. A line in your stream description, such as "AI powered by Gemma, provided under the Gemma Terms of Use", is a simple precaution.
@@ -447,7 +447,7 @@ The sound runs in a helper program of its own (`plugins/studio/sound_worker.py`)
 - Needed by:            the Studio plugin (its helper program, `studio_worker.py`)
 - What it is for:       fitting and blending the layers of a scene, fast
 - Official source:      the package `opencv-python-headless` on pypi.org, installed with pip. "Headless" means it has no windows of its own, which the Studio does not need.
-- License:              Apache 2.0 (OpenCV)
+- License:              Apache 2.0 (OpenCV itself). The package's own build scripts are MIT, and its page says the ready-built files carry FFmpeg under the LGPL. It lives only in your own AI Python.
 - Where it goes:        inside the AI Python
 - How to check:         `studio_worker.py --check`
 

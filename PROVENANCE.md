@@ -62,8 +62,8 @@ can be trusted. It was put together on 2026-11-29, before PostHawk was first mad
 
 None of these is part of PostHawk. Each is installed, downloaded or signed up for by the person using it, in a
 step of their own. `docs/ASSEMBLY_GUIDE.md` gives each one's official source, how to recognise the real thing,
-and its licence as it was looked up while PostHawk was built. The licences were not looked up again for this
-page.
+and its licence as it was looked up while PostHawk was built. Most were looked up again on 2026-11-30, and
+were found as the guide has them; section 10 says which were not.
 
 | What | Who needs it | Licence, as the assembly guide records it |
 |---|---|---|
@@ -282,8 +282,13 @@ On 2026-11-29, in the build environment:
   them to run one.
 - **What was known without being looked up.** Section 4 lists what is on record as read. What was written from
   general knowledge has no source to name.
-- **That the licences in section 3 are still what the guide says.** They were looked up between 2026-11-14
-  and 2026-11-22, and not again for this page. Read each one yourself before you rely on it.
+- **That every licence in section 3 is still what the guide says.** They were looked up between 2026-11-14
+  and 2026-11-22. On 2026-11-30 these were looked up again, on their makers' own pages or their pages on
+  pypi.org and huggingface.co, and found the same: llama-cpp-python, kokoro-onnx and what it installs,
+  faster-whisper and its engine, OpenCV, Pillow, SpoutGL, soundcard, edge-tts, piper-tts, the FFmpeg builds,
+  the Gemma terms, Mistral Nemo, Kokoro-82M and Qwen3-VL. Not looked up again: NVIDIA's terms, VTube
+  Studio's, Live2D's, ElevenLabs', each Piper voice's own, and the small packages the voices install beside
+  themselves. Read each one yourself before you rely on it.
 - **A mark hidden in the pixels of the Grok picture.** One that cannot be seen could not be looked for. And
   xAI's full consumer terms were not read here.
 - **Patents and trade marks.** They were not looked into.
