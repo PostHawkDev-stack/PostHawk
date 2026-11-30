@@ -1,0 +1,26 @@
+{
+  "name": "Kokoro voice (local)",
+  "slot": "voice",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "A natural-sounding voice made on your own computer by the Kokoro model. Nothing goes online. Voices can be blended, for example af_nicole:0.7+jf_tebukuro:0.3. It also moves the VTube Studio avatar's mouth with the real loudness of the voice.",
+  "needs": "Windows. The AI Python (the ai_python folder) with kokoro-onnx, and the two Kokoro files kokoro-v1.0.onnx and voices-v1.0.bin in models\\kokoro. 'Bring in AI files.bat' copies them from another app. docs/ASSEMBLY_GUIDE.md explains a fresh install.",
+  "helper_packages": ["kokoro_onnx"],
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "voice", "label": "Voice, or a blend of voices", "type": "text", "default": "af_nicole:0.7+jf_tebukuro:0.3",
+     "help": "One name, like af_heart, or a blend: name:share+name:share. If a name is wrong, the Log page lists the names in the voices file."},
+    {"key": "speed", "label": "Speed (0.5 slow, 1 normal, 2 fast)", "type": "number", "default": 1.0, "min": 0.5, "max": 2.0},
+    {"key": "language", "label": "Accent", "type": "choice", "choices": ["en-us", "en-gb"], "default": "en-us",
+     "help": "en-gb suits the British voices (their names start with bf_ or bm_)."},
+    {"key": "volume", "label": "Volume (0 to 100)", "type": "number", "default": 100, "min": 0, "max": 100},
+    {"key": "lip_sync_ms", "label": "Mouth timing (milliseconds)", "type": "number", "default": 0, "min": -500, "max": 500,
+     "help": "Raise it if the avatar's mouth moves too late, lower it (below 0) if it moves too early."},
+    {"key": "model_folder", "label": "Kokoro model folder", "type": "text", "default": "models/kokoro",
+     "help": "Holds kokoro-v1.0.onnx and voices-v1.0.bin. A folder inside PostHawk, or a full path."},
+    {"key": "ai_python", "label": "AI Python folder", "type": "text", "default": "ai_python",
+     "help": "The separate Python that has kokoro-onnx. A folder inside PostHawk, or a full path."}
+  ]
+}

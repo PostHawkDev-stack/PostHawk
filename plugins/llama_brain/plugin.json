@@ -1,0 +1,33 @@
+{
+  "name": "Local AI brain (llama.cpp)",
+  "slot": "brain",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Writes the replies with a language model from a .gguf file, for example Gemma 3 12B, on your own graphics card. Nothing goes online. The model loads when the show starts and unloads when it ends, which frees the graphics card for other programs.",
+  "needs": "The AI Python (the ai_python folder) with llama-cpp-python, and a .gguf model file in the models folder. 'Bring in AI files.bat' copies both from another app. docs/ASSEMBLY_GUIDE.md explains a fresh install. The model has its own license (Gemma: the Gemma Terms of Use).",
+  "helper_packages": ["llama_cpp"],
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "model_file", "label": "Model file (.gguf)", "type": "text", "default": "",
+     "help": "Empty = the biggest .gguf file in the PostHawk 'models' folder. Or a file name from that folder, or a full path."},
+    {"key": "gpu", "label": "Graphics card number", "type": "number", "default": 0, "min": -1, "max": 15,
+     "help": "As nvidia-smi numbers your cards (0 is the first). -1 = no graphics card: the processor does the work, which is very slow."},
+    {"key": "needs_gb", "label": "Free graphics memory needed (GB)", "type": "number", "default": 10, "min": 0, "max": 200,
+     "help": "The model is not loaded if the card has less free than this, for example because another AI program is using it. 0 = do not check."},
+    {"key": "context_tokens", "label": "Model memory (tokens)", "type": "number", "default": 4096, "min": 512, "max": 131072,
+     "help": "How much of the conversation the model can look at at once. Bigger uses more graphics memory."},
+    {"key": "max_reply_tokens", "label": "Longest reply (tokens; a token is about 3/4 of a word)", "type": "number", "default": 160, "min": 16, "max": 2048, "live": true},
+    {"key": "temperature", "label": "Liveliness (0 = steady, 1 = lively)", "type": "number", "default": 0.8, "min": 0, "max": 2, "live": true,
+     "help": "For answers to chat, donations and you. Saved changes are used from the next reply, even while the show is on."},
+    {"key": "own_temperature", "label": "Liveliness when talking on its own (0 = steady, 1 = lively)", "type": "number", "default": 0.8, "min": 0, "max": 2, "live": true,
+     "help": "For its own talk when chat is quiet. A low value makes it reach for the same words again and again (and PostHawk then holds them back as repeats); 0.7 to 1.0 keeps it fresh. Used from its next own talk."},
+    {"key": "top_p", "label": "Word choice range (top-p)", "type": "number", "default": 0.95, "min": 0.05, "max": 1, "live": true},
+    {"key": "repeat_penalty", "label": "Repetition penalty (1 = off)", "type": "number", "default": 1.1, "min": 1, "max": 2, "live": true},
+    {"key": "ai_python", "label": "AI Python folder", "type": "text", "default": "ai_python",
+     "help": "The separate Python that has llama-cpp-python. A folder inside PostHawk, or a full path."},
+    {"key": "load_seconds", "label": "Longest wait for one loading step (seconds)", "type": "number", "default": 300, "min": 10, "max": 3600,
+     "help": "Loading is shown step by step on this page. Only a single step that takes longer than this counts as stuck."}
+  ]
+}

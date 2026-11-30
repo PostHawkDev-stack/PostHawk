@@ -1,0 +1,212 @@
+{
+  "name": "Studio",
+  "slot": "broadcast",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Puts your stream's picture together from the scenes on the Studio page: VTube Studio's picture (over Spout2), pictures, colours, text, captions of what the AI says, the chat, and screens or windows. A live preview shows on the Show and Studio pages, and the Studio page edits the scenes and mixes the sound: your microphone, the AI's voice, desktop sound and one program's sound, each with its own slider and meter. Go live sends it all to Kick, Twitch and YouTube at once, through the funnel.",
+  "needs": "Windows, Spout2 switched on in VTube Studio, the AI Python (the ai_python folder) with numpy, opencv-python-headless, Pillow, SpoutGL and soundcard, and FFmpeg for going live and for screens and windows. The AI's voice on its own slider, and one program's sound, need Windows 11 (Windows' per-program sound). docs/ASSEMBLY_GUIDE.md, \"The Studio\" and \"FFmpeg\", has the commands and where to put FFmpeg.",
+  "helper_packages": [
+    "numpy",
+    "cv2",
+    "PIL",
+    "SpoutGL",
+    "soundcard"
+  ],
+  "on_by_default": false,
+  "network": [
+    {
+      "host": "fa723fc1b171.global-contribute.live-video.net",
+      "port": 443,
+      "why": "Kick: receives your stream while you are live",
+      "platform": "kick"
+    },
+    {
+      "host": "ingest.global-contribute.live-video.net",
+      "port": 443,
+      "why": "Twitch: receives your stream while you are live",
+      "platform": "twitch"
+    },
+    {
+      "host": "a.rtmps.youtube.com",
+      "port": 443,
+      "why": "YouTube: receives your stream while you are live",
+      "platform": "youtube"
+    }
+  ],
+  "platforms": [
+    {
+      "id": "kick",
+      "name": "Kick",
+      "switch": "kick_on"
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "switch": "twitch_on"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "switch": "youtube_on"
+    }
+  ],
+  "settings": [
+    {
+      "key": "preview_fps",
+      "label": "Preview pictures per second",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 30,
+      "help": "How often the preview on the Show and Studio pages changes. More looks smoother and uses more of the processor."
+    },
+    {
+      "key": "avatar_feelings",
+      "label": "Her own words move her (KaliburOfKuda)",
+      "type": "checkbox",
+      "default": true,
+      "live": true,
+      "help": "What the AI says leans her mood (cheerful, curious, shy, sleepy, excited, calm), and a laugh, a wow or a stage direction such as *flutters* sets off that emote as the sentence is spoken. Only for a KaliburOfKuda layer that talks with the AI's voice. Off: she only reacts to chat and donations, as before."
+    },
+    {
+      "key": "flip_vtube",
+      "label": "Turn VTube Studio's picture upside down",
+      "type": "checkbox",
+      "default": false,
+      "help": "Only if VTube Studio shows upside down in the preview."
+    },
+    {
+      "key": "ai_python",
+      "label": "AI Python folder",
+      "type": "text",
+      "default": "ai_python",
+      "help": "The separate Python with numpy, opencv-python-headless, Pillow and SpoutGL. A folder inside PostHawk, or a full path."
+    },
+    {
+      "key": "load_seconds",
+      "label": "Longest wait for one loading step (seconds)",
+      "type": "number",
+      "default": 120,
+      "min": 10,
+      "max": 3600
+    },
+    {
+      "key": "kick_on",
+      "label": "Go live on Kick",
+      "type": "checkbox",
+      "platform": "kick",
+      "default": false
+    },
+    {
+      "key": "kick_key",
+      "label": "Kick stream key",
+      "type": "secret",
+      "platform": "kick",
+      "help": "On dashboard.kick.com: Channel, then Stream URL and Key. Kept in data/secrets.json, never shown or written to the log. Never show it on stream: anyone with it can stream on your channel."
+    },
+    {
+      "key": "kick_server",
+      "label": "Kick server",
+      "type": "text",
+      "platform": "kick",
+      "default": "rtmps://fa723fc1b171.global-contribute.live-video.net/app",
+      "help": "Kick's Stream URL. Change it only if your Kick dashboard shows another one."
+    },
+    {
+      "key": "twitch_on",
+      "label": "Go live on Twitch",
+      "type": "checkbox",
+      "platform": "twitch",
+      "default": false
+    },
+    {
+      "key": "twitch_key",
+      "label": "Twitch stream key",
+      "type": "secret",
+      "platform": "twitch",
+      "help": "In Twitch's Creator Dashboard: Settings, Stream, Primary Stream key. Kept in data/secrets.json, never shown or written to the log. Never show it on stream: anyone with it can stream on your channel."
+    },
+    {
+      "key": "twitch_test",
+      "label": "Twitch test run (nobody sees it)",
+      "type": "checkbox",
+      "platform": "twitch",
+      "default": false,
+      "help": "Sends to Twitch as a bandwidth test: Twitch receives the stream but does not show it. Good for trying PostHawk out."
+    },
+    {
+      "key": "twitch_server",
+      "label": "Twitch server",
+      "type": "text",
+      "platform": "twitch",
+      "default": "rtmps://ingest.global-contribute.live-video.net/app",
+      "help": "Twitch's automatic (\"Default\") ingest server, from Twitch's developer documentation."
+    },
+    {
+      "key": "youtube_on",
+      "label": "Go live on YouTube",
+      "type": "checkbox",
+      "platform": "youtube",
+      "default": false
+    },
+    {
+      "key": "youtube_key",
+      "label": "YouTube stream key",
+      "type": "secret",
+      "platform": "youtube",
+      "help": "In YouTube Studio: Create, Go live, Stream, then Stream key. Kept in data/secrets.json, never shown or written to the log. Never show it on stream: anyone with it can stream on your channel."
+    },
+    {
+      "key": "youtube_server",
+      "label": "YouTube server",
+      "type": "text",
+      "platform": "youtube",
+      "default": "rtmps://a.rtmps.youtube.com/live2",
+      "help": "YouTube's encrypted (RTMPS) server. Change it only if YouTube Studio shows another one."
+    },
+    {
+      "key": "encoder",
+      "label": "Encoder",
+      "type": "choice",
+      "default": "Processor (x264)",
+      "choices": [
+        "Processor (x264)",
+        "NVIDIA (NVENC)",
+        "AMD (AMF)",
+        "Intel (Quick Sync)"
+      ],
+      "help": "What turns the picture into video. \"Processor (x264)\" works on every computer and is the one seen working on all three platforms at once. A graphics card's encoder leaves the processor free, but needs a recent enough driver for your FFmpeg (docs/ASSEMBLY_GUIDE.md, \"FFmpeg\")."
+    },
+    {
+      "key": "gpu",
+      "label": "Graphics card for NVENC",
+      "type": "text",
+      "default": "any",
+      "help": "Which NVIDIA card encodes: \"any\", or part of its name, for example P6000 (PostHawk asks FFmpeg for its list of cards and picks that one), or FFmpeg's number for it. The line beside Go live says which card it used."
+    },
+    {
+      "key": "ffmpeg_nvenc",
+      "label": "FFmpeg for NVENC (optional)",
+      "type": "text",
+      "default": "",
+      "help": "Leave empty to use the FFmpeg below. For an older NVIDIA driver (cards like the Quadro P6000 or GTX 10 series stay on driver 580): an older FFmpeg, such as 7.1, only for encoding with NVENC. A folder or a full path, as below. docs/ASSEMBLY_GUIDE.md, \"FFmpeg\", explains."
+    },
+    {
+      "key": "kbps",
+      "label": "Video bitrate (kbps)",
+      "type": "number",
+      "default": 4000,
+      "min": 1000,
+      "max": 8000,
+      "help": "4000 was seen working on Kick, Twitch and YouTube at once. Kick allows up to 8000. Each platform gets the full stream, so your upload speed must be this times the number of platforms, and some to spare."
+    },
+    {
+      "key": "ffmpeg",
+      "label": "FFmpeg (folder or file)",
+      "type": "text",
+      "default": "ffmpeg",
+      "help": "For going live and for screen and window layers. The ffmpeg folder inside PostHawk (the unzipped download is found inside it), or a full path. Quote marks around it are fine."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "YouTube live chat",
+  "slot": "chat",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Brings your YouTube live chat into the show: messages, Super Chats, Super Stickers, gifts, new members, member milestones and gifted memberships. It reads them with YouTube's official API and your own free API key, through the funnel, and only reads: it never posts in your chat.",
+  "needs": "A free YouTube API key (docs/ASSEMBLY_GUIDE.md shows how to make one), your live link or your channel, YouTube live chat approved on the Internet page (under YouTube) and the funnel open. The stream must be Public or Unlisted.",
+  "on_by_default": false,
+  "platform": "youtube",
+  "network": [
+    {"host": "www.googleapis.com", "port": 443,
+     "why": "read your YouTube live chat, Super Chats and memberships through YouTube's official API"}
+  ],
+  "settings": [
+    {"key": "api_key", "label": "YouTube API key", "type": "secret",
+     "help": "Made for free in the Google Cloud Console (see docs/ASSEMBLY_GUIDE.md). Kept in data/secrets.json and never written to the log."},
+    {"key": "stream", "label": "Live link (paste it for each stream)", "type": "text", "default": "",
+     "help": "Your stream's link, like youtube.com/live/... or youtube.com/watch?v=... (YouTube Studio: your stream, Share). Paste the new link each time you go live: it is the reliable way, and it uses almost none of your daily quota."},
+    {"key": "channel", "label": "Or your channel", "type": "text", "default": "",
+     "help": "Your @handle or channel link, used only when the live link is empty. PostHawk then looks for your live stream every 3 minutes, but each look uses 100 of your 10,000 daily units, and it can be slow to find a new stream or miss it. The live link is better."},
+    {"key": "check_seconds", "label": "Seconds between chat checks", "type": "number", "default": 12, "min": 5, "max": 60,
+     "help": "Each check uses 5 of your 10,000 daily units. 12 seconds lasts about 6.5 hours of streaming a day, 20 seconds about 11 hours."},
+    {"key": "slow_when_quiet", "label": "Check less often while chat is quiet", "type": "checkbox", "default": true,
+     "help": "Saves daily units. While nothing new comes in, each check waits a little longer, up to twice the seconds above. As soon as anyone writes, it is back to normal."},
+    {"key": "answer_my_messages", "label": "Also answer my own chat messages", "type": "checkbox", "default": false,
+     "help": "Off: messages you type in your own chat are left out."}
+  ]
+}

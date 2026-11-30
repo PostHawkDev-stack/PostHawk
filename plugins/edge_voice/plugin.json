@@ -1,0 +1,28 @@
+{
+  "name": "Edge voice (online)",
+  "slot": "voice",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Microsoft Edge's natural voices (the ones its Read Aloud uses), made online by Microsoft. Each sentence is sent to Microsoft's speech service through the funnel, so it only speaks while the funnel is open and the address is approved on the Internet page; every connection is in logs/network.log. It is not an official Microsoft service, so it can stop working without warning: keep the Kokoro voice ready as the offline choice. It moves the avatar's mouth with the real loudness of the voice.",
+  "needs": "Windows. The AI Python (the ai_python folder) with edge-tts installed, and FFmpeg (the same one the Studio uses). Edge voice approved on the Internet page and the funnel open. Turn off the Kokoro voice: one voice at a time.",
+  "helper_packages": ["edge_tts"],
+  "on_by_default": false,
+  "network": [
+    {"host": "speech.platform.bing.com", "port": 443,
+     "why": "send each sentence to Microsoft's online speech service and get the spoken sound back"}
+  ],
+  "settings": [
+    {"key": "voice", "label": "Voice", "type": "text", "default": "en-IE-EmilyNeural",
+     "help": "A voice name like en-US-AriaNeural, en-GB-SoniaNeural or en-IE-EmilyNeural. With the funnel open, 'ai_python\\Scripts\\edge-tts --list-voices' lists them all (that one command goes online by itself, outside PostHawk)."},
+    {"key": "speed", "label": "Speed (0.5 slow, 1 normal, 2 fast)", "type": "number", "default": 1.0, "min": 0.5, "max": 2.0},
+    {"key": "pitch", "label": "Pitch (-50 lower, 0 normal, 50 higher)", "type": "number", "default": 0, "min": -50, "max": 50},
+    {"key": "volume", "label": "Volume (0 to 100)", "type": "number", "default": 100, "min": 0, "max": 100},
+    {"key": "lip_sync_ms", "label": "Mouth timing (milliseconds)", "type": "number", "default": 0, "min": -500, "max": 500,
+     "help": "Raise it if the avatar's mouth moves too late, lower it (below 0) if it moves too early."},
+    {"key": "ffmpeg", "label": "FFmpeg (folder or file)", "type": "text", "default": "ffmpeg",
+     "help": "Turns Microsoft's sound into a WAV file. The same FFmpeg as the Studio's: the ffmpeg folder inside PostHawk, or a full path."},
+    {"key": "ai_python", "label": "AI Python folder", "type": "text", "default": "ai_python",
+     "help": "The separate Python that has edge-tts. A folder inside PostHawk, or a full path."}
+  ]
+}

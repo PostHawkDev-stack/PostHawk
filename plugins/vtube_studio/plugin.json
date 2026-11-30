@@ -1,0 +1,29 @@
+{
+  "name": "VTube Studio avatar",
+  "slot": "extra",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Moves your avatar in VTube Studio: the mouth while the show speaks, blinking, glancing and a gentle head sway while idle, and an expression of your choice while a donation, sub, gifted sub or raid is read. VTube Studio draws the avatar; PostHawk only tells it how to move. It talks to VTube Studio on this computer only, never the internet.",
+  "needs": "VTube Studio running on this computer with your model loaded, and 'Allow Plugin API access' switched on in VTube Studio's settings. The first time, VTube Studio asks whether to allow PostHawk: click Allow.",
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "port", "label": "VTube Studio API port", "type": "number", "default": 8001, "min": 1024, "max": 65535,
+     "help": "Shown in VTube Studio's settings next to 'Allow Plugin API access'. Usually 8001."},
+    {"key": "priority_expression", "label": "Expression for donations, subs, gifted subs and raids", "type": "text", "default": "",
+     "help": "The name of one of your model's expressions, for example Happy. Leave it empty for none. When the plugin connects, the Log page lists your model's expressions."},
+    {"key": "expression_seconds", "label": "Show that expression for this many seconds", "type": "number", "default": 6, "min": 1, "max": 60},
+    {"key": "one_at_a_time", "label": "One expression at a time", "type": "checkbox", "default": false,
+     "help": "When an expression comes on (from PostHawk, one of your VTube Studio hotkeys, or VTube Studio's own Twitch triggers), the others that were on are switched off, so toggles like arm poses cannot pile up. Checked once a second. Leave it off if you combine expressions on purpose (glasses and a hat, say)."},
+    {"key": "idle_movement", "label": "Blink, glance around and sway gently", "type": "checkbox", "default": true,
+     "help": "Switch this off if you use a webcam for face tracking in VTube Studio. The mouth still moves with the voice."},
+    {"key": "eye_openness", "label": "How open the eyes are (0.3 to 1)", "type": "number", "default": 1.0, "min": 0.3, "max": 1,
+     "help": "If the eyes look too wide open, lower this (some models look normal around 0.55). If they look sleepy, raise it."},
+    {"key": "smile", "label": "Resting smile (0 to 1)", "type": "number", "default": 0.5, "min": 0, "max": 1,
+     "help": "0.5 is neutral for most models. Higher smiles more."},
+    {"key": "mouth_strength", "label": "How wide the mouth opens (0.2 to 1)", "type": "number", "default": 0.9, "min": 0.2, "max": 1},
+    {"key": "talk_speed", "label": "Mouth speed (letters per second)", "type": "number", "default": 14, "min": 5, "max": 30,
+     "help": "Match it to your voice. Used when the voice plugin does not send real mouth levels."}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Kick chat",
+  "slot": "chat",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Brings your Kick chat into the show: messages, subs, gifted subs and hosts (Kick's raids). NOT OFFICIAL: Kick's official API cannot send chat to a computer at home, so this reads the chat the way Kick's own website does, like a logged-out visitor (no account, key or login). Kick can change that without notice. It never posts in your chat.",
+  "needs": "Your channel name; Kick chat approved on the Internet page (under Kick: one switch for its three addresses); and the funnel open.",
+  "on_by_default": false,
+  "platform": "kick",
+  "network": [
+    {"host": "ws-us2.pusher.com", "port": 443,
+     "why": "read your Kick chat, subs, gifted subs and hosts (Kick's chat service, read-only, no login)"},
+    {"host": "kick.com", "port": 443,
+     "why": "look up your channel's chatroom number, once (not needed if you type the number in)"},
+    {"host": "web.kick.com", "port": 443,
+     "why": "ask Kick which chat key its own website uses now (Kick changes it now and then; no login)"}
+  ],
+  "settings": [
+    {"key": "channel", "label": "Your Kick channel", "type": "text", "default": "",
+     "help": "Your channel name as in your channel's link (kick.com/yourname), or paste the link."},
+    {"key": "chatroom", "label": "Chatroom number (only if PostHawk asks for it)", "type": "text", "default": "",
+     "help": "Leave it empty: PostHawk looks it up. If Kick's website turns the lookup away, the Log page says how to find the number in your web browser."},
+    {"key": "answer_my_messages", "label": "Also answer my own chat messages", "type": "checkbox", "default": false,
+     "help": "Off: messages you type in your own chat are left out."},
+    {"key": "skip_commands", "label": "Leave out commands (messages starting with !)", "type": "checkbox", "default": true,
+     "help": "Messages like !discord are meant for chat bots, not for the AI."},
+    {"key": "ignore_users", "label": "Leave out these users", "type": "text", "default": "BotRix",
+     "help": "Chat bots and anyone else the AI should not answer, separated by commas."}
+  ]
+}

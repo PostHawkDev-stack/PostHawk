@@ -1,0 +1,150 @@
+{
+  "name": "Hearing you (local)",
+  "slot": "hearing",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Lets the AI hear you: what you say on your microphone is turned into words on this computer, and the AI answers you, after donations, subs, gifted subs and raids, and before regular chat. It answers when you say its name (then for a little while without it), to everything, or while you hold a key. It does not take its own voice, coming back through your speakers, for yours. Nothing leaves this computer.",
+  "needs": "The AI Python with faster-whisper, numpy and soundcard, and a speech model (a faster-whisper model folder, such as small.en) in models\\whisper. docs/ASSEMBLY_GUIDE.md, \"Hearing you\", says what to get and where to put it.",
+  "helper_packages": [
+    "faster_whisper",
+    "numpy",
+    "soundcard"
+  ],
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {
+      "key": "answer",
+      "label": "It answers",
+      "type": "choice",
+      "choices": [
+        "When you say its name",
+        "Everything you say",
+        "While you hold a key"
+      ],
+      "default": "When you say its name",
+      "help": "Its name is the one on the Character page. \"Everything you say\" suits a stream where you mostly talk to it."
+    },
+    {
+      "key": "names",
+      "label": "Other names it answers to",
+      "type": "text",
+      "default": "",
+      "help": "Besides its name on the Character page: other spellings or nicknames, separated by commas, for example Hannah, Hanna."
+    },
+    {
+      "key": "follow_seconds",
+      "label": "Keep listening after it answers you (seconds)",
+      "type": "number",
+      "default": 20,
+      "min": 0,
+      "max": 120,
+      "help": "With \"When you say its name\": what you say this soon after it answered you (or after you said its name) counts too, without the name. 0 = always say the name."
+    },
+    {
+      "key": "key",
+      "label": "Push-to-talk key",
+      "type": "text",
+      "default": "F8",
+      "help": "With \"While you hold a key\": F1 to F24, A to Z, 0 to 9, Mouse 4, Mouse 5, Caps Lock, Scroll Lock, Pause, Insert, Home, End, Page Up, Page Down, Right Ctrl, Right Alt, Right Shift, Space. It works while a game has the focus."
+    },
+    {
+      "key": "your_name",
+      "label": "What it calls you",
+      "type": "text",
+      "default": "",
+      "help": "Empty: \"the streamer\"."
+    },
+    {
+      "key": "ignore_while_talking",
+      "label": "Don't listen while the AI talks",
+      "type": "checkbox",
+      "default": true,
+      "help": "Keeps it from hearing its own voice through your speakers. With headphones you can switch this off and talk over it: it finishes the sentence it is saying and answers you."
+    },
+    {
+      "key": "mic_name",
+      "label": "Microphone (part of its name)",
+      "type": "text",
+      "default": "",
+      "help": "Empty: Windows' default microphone, the same one the Studio uses."
+    },
+    {
+      "key": "pause_seconds",
+      "label": "A pause this long ends what you say (seconds)",
+      "type": "number",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 3,
+      "help": "Longer if it answers before you have finished; shorter for quicker answers."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "default": "en",
+      "help": "en for English (an English-only model, such as small.en, needs en). Empty: it guesses each time (needs a model without .en)."
+    },
+    {
+      "key": "model",
+      "label": "Speech model (folder)",
+      "type": "text",
+      "default": "models/whisper",
+      "help": "The folder holding the model's model.bin, or a folder with one such folder inside, like models/whisper/small.en."
+    },
+    {
+      "key": "device",
+      "label": "Runs on",
+      "type": "choice",
+      "choices": [
+        "Processor",
+        "Graphics card"
+      ],
+      "default": "Processor",
+      "help": "The processor is enough for small.en. A graphics card is quicker but needs two more NVIDIA packages (docs/ASSEMBLY_GUIDE.md, \"Hearing you\")."
+    },
+    {
+      "key": "gpu",
+      "label": "Graphics card number",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 15,
+      "help": "With \"Graphics card\": numbered like nvidia-smi numbers them. Choose one the brain does not use."
+    },
+    {
+      "key": "threads",
+      "label": "Processor threads",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 32,
+      "help": "With \"Processor\": how many it may use. Going live with the processor encoder needs some too."
+    },
+    {
+      "key": "beam",
+      "label": "Care in listening (1 to 5)",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 5,
+      "help": "1 is quickest. Higher can catch words better but takes longer."
+    },
+    {
+      "key": "ai_python",
+      "label": "AI Python folder",
+      "type": "text",
+      "default": "ai_python",
+      "help": "The separate Python with faster-whisper. A folder inside PostHawk, or a full path."
+    },
+    {
+      "key": "load_seconds",
+      "label": "Longest wait for one loading step (seconds)",
+      "type": "number",
+      "default": 300,
+      "min": 10,
+      "max": 3600
+    }
+  ]
+}

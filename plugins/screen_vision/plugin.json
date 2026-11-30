@@ -1,0 +1,123 @@
+{
+  "name": "Screen vision (local)",
+  "slot": "vision",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Lets the AI see a screen or a window. Every few seconds, when the picture has changed, a small vision model on this computer describes it in a sentence or two, and the AI gets that as screen notes: it can answer chat about what is on screen, and react to something new when chat is quiet (Settings page). Nothing leaves this computer.",
+  "needs": "Windows, FFmpeg (as for the Studio), and the AI Python with llama-cpp-python 0.3.26 or newer and Pillow, plus a small vision model and its projector (two .gguf files) in the models\\vision folder. docs/ASSEMBLY_GUIDE.md, \"Screen vision\", says which and where.",
+  "helper_packages": [
+    "llama_cpp",
+    "PIL"
+  ],
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {
+      "key": "source",
+      "label": "Looks at",
+      "type": "choice",
+      "choices": [
+        "A screen",
+        "A window"
+      ],
+      "default": "A screen"
+    },
+    {
+      "key": "screen",
+      "label": "Screen number",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 16,
+      "help": "1 is the first screen Windows lists. A \"Screen or window\" layer's Choose... on the Studio page shows the numbers."
+    },
+    {
+      "key": "window",
+      "label": "Window (part of its title)",
+      "type": "text",
+      "default": "",
+      "help": "Used when it looks at a window: a part of the title that stays the same, like the game's name."
+    },
+    {
+      "key": "hint",
+      "label": "What it is looking at (a hint for the vision model)",
+      "type": "text",
+      "default": "",
+      "live": true,
+      "help": "A sentence that helps it read the picture, like \"I'm playing Wuthering Waves, an open-world action game; my character is Rover.\" It trusts this for names. Change it when you switch games: used from the next look."
+    },
+    {
+      "key": "use_title",
+      "label": "Tell it the window's title",
+      "type": "checkbox",
+      "default": true,
+      "live": true,
+      "help": "The title of the window it looks at (or, for a screen, of the window you are using on that screen, never PostHawk's own), often the game's name."
+    },
+    {
+      "key": "remember",
+      "label": "Earlier looks it remembers (0 to 5)",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 5,
+      "live": true,
+      "help": "Its last notes are shown to it with the next picture, so it can follow what is going on. 0: every look starts fresh. Forgotten when the show ends."
+    },
+    {
+      "key": "look_seconds",
+      "label": "Seconds between looks",
+      "type": "number",
+      "default": 10,
+      "min": 3,
+      "max": 120,
+      "help": "Each look takes a picture; only a changed picture is described. Less often uses the graphics card less."
+    },
+    {
+      "key": "model",
+      "label": "Vision model (folder or file)",
+      "type": "text",
+      "default": "models/vision",
+      "help": "A folder holding the vision model's .gguf and its projector (the .gguf with \"mmproj\" in its name), or the model file itself."
+    },
+    {
+      "key": "projector",
+      "label": "Projector file (mmproj)",
+      "type": "text",
+      "default": "",
+      "help": "Empty: the .gguf with \"mmproj\" in its name, next to the model."
+    },
+    {
+      "key": "gpu",
+      "label": "Graphics card number",
+      "type": "number",
+      "default": 0,
+      "min": -1,
+      "max": 15,
+      "help": "Numbered like nvidia-smi numbers them: 0 is the first. With two cards, choose the one the brain does not use. -1 = the processor (slow)."
+    },
+    {
+      "key": "ffmpeg",
+      "label": "FFmpeg (folder or file)",
+      "type": "text",
+      "default": "ffmpeg",
+      "help": "The same FFmpeg as the Studio's: the ffmpeg folder inside PostHawk, or a full path."
+    },
+    {
+      "key": "ai_python",
+      "label": "AI Python folder",
+      "type": "text",
+      "default": "ai_python",
+      "help": "The separate Python with llama-cpp-python and Pillow. A folder inside PostHawk, or a full path."
+    },
+    {
+      "key": "load_seconds",
+      "label": "Longest wait for one loading step (seconds)",
+      "type": "number",
+      "default": 300,
+      "min": 10,
+      "max": 3600
+    }
+  ]
+}

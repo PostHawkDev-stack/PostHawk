@@ -1,0 +1,16 @@
+{
+  "name": "Word filter",
+  "slot": "filter",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "A basic safety net. Holds back viewer messages and replies that contain words you list, and removes web links so they are never read out. Add your own words: the list starts empty.",
+  "needs": "Nothing. It is built in.",
+  "on_by_default": true,
+  "network": [],
+  "settings": [
+    {"key": "blocked_words", "label": "Words to block (separate with commas)", "type": "text", "default": "",
+     "help": "Whole words only: blocking 'ass' does not block 'class'. Capital letters do not matter."},
+    {"key": "remove_links", "label": "Remove web links", "type": "checkbox", "default": true}
+  ]
+}

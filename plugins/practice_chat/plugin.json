@@ -1,0 +1,17 @@
+{
+  "name": "Practice chat",
+  "slot": "chat",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Pretend viewers for rehearsing. They chat, donate, subscribe, gift subs and raid on their own, so you can watch how the show handles it. Uses no internet. Switch it OFF before a real stream.",
+  "needs": "Nothing. It is built in.",
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "seconds_between", "label": "Seconds between pretend messages", "type": "number",
+     "default": 5, "min": 1, "max": 120},
+    {"key": "special_every", "label": "One in this many messages is a donation, sub, gift or raid", "type": "number",
+     "default": 5, "min": 2, "max": 100, "help": "5 means every fifth pretend message is a special one."}
+  ]
+}

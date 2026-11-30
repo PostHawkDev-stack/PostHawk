@@ -1,0 +1,28 @@
+{
+  "name": "Piper voice (local)",
+  "slot": "voice",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "A quick natural voice made on your own computer by Piper, on the processor (it leaves the graphics cards to the brain and vision). Nothing goes online and nothing is counted: talk as long as you like. Many voices in many languages, each a small download. It moves the avatar's mouth with the real loudness of the voice.",
+  "needs": "Windows. The AI Python (the ai_python folder) with piper-tts, and a Piper voice (its .onnx file and its .onnx.json file) in models\\piper. docs/ASSEMBLY_GUIDE.md shows how to get both. Turn off the other voices: one voice at a time.",
+  "helper_packages": ["piper"],
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "voice", "label": "Voice", "type": "text", "default": "",
+     "help": "The voice's name, like en_US-lessac-medium (its .onnx file in the Piper voices folder), or a full path to the .onnx file. Empty: the one voice in the folder. Takes effect at the next start."},
+    {"key": "speaker", "label": "Speaker (voices with several)", "type": "text", "default": "", "live": true,
+     "help": "Some voices hold several speakers: type one's name or number. Empty: the first. If a name is wrong, the Log page lists them."},
+    {"key": "speed", "label": "Speed (0.5 slow, 1 normal, 2 fast)", "type": "number", "default": 1.0, "min": 0.5, "max": 2.0, "live": true},
+    {"key": "variation", "label": "Liveliness of the voice (0 to 100)", "type": "number", "default": 50, "min": 0, "max": 100, "live": true,
+     "help": "50 is the voice as made. Lower: flatter and steadier. Higher: more ups and downs (too high can wobble)."},
+    {"key": "volume", "label": "Volume (0 to 100)", "type": "number", "default": 100, "min": 0, "max": 100, "live": true},
+    {"key": "lip_sync_ms", "label": "Mouth timing (milliseconds)", "type": "number", "default": 0, "min": -500, "max": 500, "live": true,
+     "help": "Raise it if the avatar's mouth moves too late, lower it (below 0) if it moves too early."},
+    {"key": "model_folder", "label": "Piper voices folder", "type": "text", "default": "models/piper",
+     "help": "Holds the voices' .onnx and .onnx.json files. A folder inside PostHawk, or a full path."},
+    {"key": "ai_python", "label": "AI Python folder", "type": "text", "default": "ai_python",
+     "help": "The separate Python that has piper-tts. A folder inside PostHawk, or a full path."}
+  ]
+}

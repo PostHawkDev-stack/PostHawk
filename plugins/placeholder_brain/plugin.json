@@ -1,0 +1,15 @@
+{
+  "name": "Placeholder brain",
+  "slot": "brain",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Not an AI. It answers with a few fixed lines so you can test the wiring before a real model is plugged in. Switching on a real brain plugin switches this one off.",
+  "needs": "Nothing. It is built in.",
+  "on_by_default": true,
+  "network": [],
+  "settings": [
+    {"key": "seconds_per_sentence", "label": "Seconds it pretends to think per sentence", "type": "number",
+     "default": 0.4, "min": 0, "max": 10}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "ElevenLabs voice (online)",
+  "slot": "voice",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "ElevenLabs' voices, made online by ElevenLabs with your own account and API key. Its multilingual models read a sentence that mixes languages in one voice. Each sentence is sent to ElevenLabs through the funnel, so it only speaks while the funnel is open and the address is approved on the Internet page; every connection is in logs/network.log. Each sentence uses your ElevenLabs credits (one per character, or half with the Flash model, by ElevenLabs' own pricing). Keep the Kokoro voice ready as the offline choice. It moves the avatar's mouth with the real loudness of the voice.",
+  "needs": "Windows. An ElevenLabs account and its API key, and a voice's Voice ID. Nothing to install. ElevenLabs voice approved on the Internet page and the funnel open. Turn off the other voices: one voice at a time.",
+  "on_by_default": false,
+  "network": [
+    {"host": "api.elevenlabs.io", "port": 443,
+     "why": "send each sentence to ElevenLabs with your API key and get the spoken sound back"}
+  ],
+  "settings": [
+    {"key": "api_key", "label": "API key", "type": "secret", "default": "",
+     "help": "In ElevenLabs: your profile, API Keys, Create. Kept in data/secrets.json, never shown or logged. Give the key only Text to Speech access if ElevenLabs offers that choice."},
+    {"key": "voice_id", "label": "Voice ID", "type": "text", "default": "", "live": true,
+     "help": "In ElevenLabs: My Voices (or the Voice Library), the voice's menu, Copy voice ID. About 20 letters and numbers, not the voice's name."},
+    {"key": "model", "label": "Model", "type": "choice", "default": "eleven_flash_v2_5", "live": true,
+     "choices": ["eleven_flash_v2_5", "eleven_multilingual_v2", "eleven_v3", "eleven_v4_turbo", "eleven_v4"],
+     "help": "eleven_flash_v2_5: quick, 32 languages, half the credits. eleven_multilingual_v2: steadier, 29 languages. eleven_v3: the most expressive, slower. eleven_v4_turbo and eleven_v4: the newest (quick, and best quality). Not every account has every model."},
+    {"key": "stability", "label": "Stability (0 lively to 1 steady)", "type": "number", "default": 0.5, "min": 0, "max": 1, "live": true},
+    {"key": "similarity", "label": "Likeness to the voice (0 to 1)", "type": "number", "default": 0.75, "min": 0, "max": 1, "live": true},
+    {"key": "style", "label": "Style (0 none to 100 strong)", "type": "number", "default": 0, "min": 0, "max": 100, "live": true,
+     "help": "Makes the voice's own manner stronger. Above 0 it can be slower to make."},
+    {"key": "speed", "label": "Speed (0.7 slow, 1 normal, 1.2 fast)", "type": "number", "default": 1.0, "min": 0.7, "max": 1.2, "live": true},
+    {"key": "smooth", "label": "Smooth between sentences", "type": "checkbox", "default": false, "live": true,
+     "help": "Also sends the sentence before and the one after (not spoken), so the voice carries on in the same tone. More words go to ElevenLabs each time; whether they cost credits, ElevenLabs' page does not say."},
+    {"key": "volume", "label": "Volume (0 to 100)", "type": "number", "default": 100, "min": 0, "max": 100, "live": true},
+    {"key": "lip_sync_ms", "label": "Mouth timing (milliseconds)", "type": "number", "default": 0, "min": -500, "max": 500, "live": true,
+     "help": "Raise it if the avatar's mouth moves too late, lower it (below 0) if it moves too early."}
+  ]
+}

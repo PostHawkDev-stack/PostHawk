@@ -1,0 +1,31 @@
+# Your own files: settings, private values (stream keys), persona notes and logs. Never shared.
+data/
+logs/
+
+# Your own avatar files, for example a paid Live2D model. Never shared.
+live2davatar/
+avatars/
+moth_pictures/
+*.moc3
+*.cmo3
+
+# Your own AI files: the models (each has its own license) and the AI Python, which holds other
+# people's software (llama-cpp-python, kokoro-onnx...). Never shared: docs/ASSEMBLY_GUIDE.md says where to get them.
+models/
+ai_python/
+*.gguf
+*.onnx
+*.safetensors
+
+# FFmpeg, if you put it inside PostHawk (GPL software from its own makers: docs/ASSEMBLY_GUIDE.md).
+ffmpeg/
+
+# PostHawk's own copy of the AI Python's program, made on your PC for the funnel's outer wall
+# (docs/NETWORK_FUNNEL.md). It is Python's, not ours, and it belongs to your PC only.
+outer_wall/
+
+# Python's temporary files
+__pycache__/
+*.pyc
+.venv/
+venv/

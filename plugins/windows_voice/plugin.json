@@ -1,0 +1,15 @@
+{
+  "name": "Windows built-in voice",
+  "slot": "voice",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Speaks replies with the voice that comes with Windows. It sounds robotic, but it needs no download and no internet, so it is a quick way to hear the show. A nicer voice can be plugged in later.",
+  "needs": "Windows 10 or 11. Nothing to install.",
+  "on_by_default": false,
+  "network": [],
+  "settings": [
+    {"key": "speed", "label": "Speed (-10 slow, 0 normal, 10 fast)", "type": "number", "default": 0, "min": -10, "max": 10},
+    {"key": "volume", "label": "Volume (0 to 100)", "type": "number", "default": 100, "min": 0, "max": 100}
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Twitch chat",
+  "slot": "chat",
+  "version": "1.0",
+  "author": "PostHawk",
+  "license": "MIT",
+  "about": "Brings your Twitch chat into the show: messages, subs, resubs, gifted subs, raids and cheers (bits). It watches the chat read-only, like a logged-out visitor: no Twitch account, key or login. It never posts in your chat.",
+  "needs": "Your channel name, Twitch chat approved on the Internet page (under Twitch), and the funnel open.",
+  "on_by_default": false,
+  "platform": "twitch",
+  "network": [
+    {"host": "irc-ws.chat.twitch.tv", "port": 443,
+     "why": "read your Twitch chat, subs, gifted subs, raids and cheers (read-only, no login)"}
+  ],
+  "settings": [
+    {"key": "channel", "label": "Your Twitch channel", "type": "text", "default": "",
+     "help": "Your channel name, or your channel's link (twitch.tv/yourname)."},
+    {"key": "answer_my_messages", "label": "Also answer my own chat messages", "type": "checkbox", "default": false,
+     "help": "Off: messages you type in your own chat are left out."},
+    {"key": "skip_commands", "label": "Leave out commands (messages starting with !)", "type": "checkbox", "default": true,
+     "help": "Messages like !uptime are meant for chat bots, not for the AI."},
+    {"key": "ignore_users", "label": "Leave out these users", "type": "text",
+     "default": "Nightbot, StreamElements, Streamlabs, Moobot, Fossabot",
+     "help": "Chat bots and anyone else the AI should not answer, separated by commas."}
+  ]
+}
