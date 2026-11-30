@@ -1335,6 +1335,32 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
 - **Checked by:** all the checks in the build workspace (stand-in window toolkit). *Not proven until it is run
   on your PC, with the real window toolkit and your real wall in place.*
 
+## Step 80. Ready for git, and the evening's run written down (2026-11-29)
+
+- **Seen working on your PC (21:00, the ship-ready copy, Python 3.15, the real window toolkit, your real outer
+  wall in place):** every group passes: 607 checks ran, 61 skipped (numpy and the like are only in the AI
+  Python). The window group, which had stuck and then failed, took 26.5 seconds. That supports step 79's reading;
+  one clean run does not prove it.
+- **New `.gitattributes`:** one rule, `* -text`, which tells git to keep every file exactly as it is. GitHub
+  Desktop had made one of its own that lets git change line endings; the `.bat` files need Windows line endings,
+  and every file here was checked byte for byte, so nothing should be changed on the way in or out.
+- **The repository:** made by you as github.com/PostHawkDev-stack/PostHawk, private for now.
+- Nothing in the programs changed.
+
+## Step 81. Where KaliburOfKuda lives, and the first commit read back (2026-11-29)
+
+- **The addresses:** PostHawk is https://github.com/PostHawkDev-stack/PostHawk and KaliburOfKuda 2D is
+  https://github.com/PostHawkDev-stack/KaliburOfKuda2d, both private for now. README, INSTALL.md (Part 6, Way A) and
+  docs/KALIBUROFKUDA.md now say where to get KaliburOfKuda.
+- **PostHawk's first commit, read back from your computer:** 170 files, with nothing of your own in it (no
+  `data`, `logs`, `models`, `ai_python`, `ffmpeg` or `outer_wall`). 162 are the same as the build, byte for
+  byte. 8 are not:
+  - the six `.bat` files went in with their Windows line endings taken off, because the commit was made while
+    GitHub Desktop's own `.gitattributes` was in place (step 80 foresaw this);
+  - `.gitattributes` itself and `docs/BUILD_LOG.md` are the ones from before step 80.
+  A second commit, made now that step 80's `.gitattributes` is in the folder, puts all eight right.
+- Nothing in the programs changed.
+
 ## The checks today
 
 | Test file | What it covers | Checks |

@@ -143,8 +143,8 @@ There are three ways to have an avatar. All of them need the Studio from Part 5.
 A free, separate program by PostHawk's author. It comes with a default character, and its maker, KaliburForge,
 makes an avatar from one drawing.
 
-1. Get **KaliburOfKuda 2D** and put its folder, `KaliburOfKuda2d`, beside the PostHawk folder. Its own README
-   says how to start it and check it.
+1. Get **KaliburOfKuda 2D** from https://github.com/PostHawkDev-stack/KaliburOfKuda2d and put its folder,
+   `KaliburOfKuda2d`, beside the PostHawk folder. Its own README says how to start it and check it.
 2. PostHawk, **Studio** page: press **Add: KaliburOfKuda**, then **Open KaliburOfKuda**. PostHawk starts it with
    what it needs switched on. If it cannot find the folder, it asks you for it once and remembers.
 3. In KaliburOfKuda, choose your avatar, or leave the default character.

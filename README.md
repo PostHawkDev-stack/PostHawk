@@ -93,7 +93,8 @@ shared release (see `.gitignore`).
 - docs/PLUGIN_GUIDE.md: how to make a plugin, with examples for every slot.
 - docs/NETWORK_FUNNEL.md: the internet funnel, what it blocks, and what it cannot block.
 - docs/ASSEMBLY_GUIDE.md: what to install, where to get it, and how to recognize the real thing.
-- docs/KALIBUROFKUDA.md: showing a KaliburOfKuda avatar (its own program) on your stream, and moving her with the show.
+- docs/KALIBUROFKUDA.md: showing a KaliburOfKuda avatar (its own program, from
+  https://github.com/PostHawkDev-stack/KaliburOfKuda2d) on your stream, and moving her with the show.
 - docs/BUILD_LOG.md: every step of building PostHawk, and what has been checked and what has not.
 
 ## The plugins that come with it

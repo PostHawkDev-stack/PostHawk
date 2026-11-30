@@ -1,6 +1,6 @@
 # KaliburOfKuda on your stream
 
-KaliburOfKuda 2D is an avatar engine of its own: a separate free program (MIT, by PostHawk's author) that you get on its own and keep in its own folder (**KaliburOfKuda2d**, normally beside the PostHawk folder on your Desktop): no Live2D code, file format or editor, and no VTube Studio. You make an avatar with its maker, **KaliburForge**, and choose and try her out **in KaliburOfKuda**. PostHawk shows her on your stream and moves her with the show.
+KaliburOfKuda 2D is an avatar engine of its own: a separate free program (MIT, by PostHawk's author) that you get on its own, from https://github.com/PostHawkDev-stack/KaliburOfKuda2d, and keep in its own folder (**KaliburOfKuda2d**, normally beside the PostHawk folder on your Desktop): no Live2D code, file format or editor, and no VTube Studio. You make an avatar with its maker, **KaliburForge**, and choose and try her out **in KaliburOfKuda**. PostHawk shows her on your stream and moves her with the show.
 
 It works the way the VTube Studio layer works:
 - **Her picture** comes over **Spout2**: KaliburOfKuda sends it (as "KaliburOfKuda" unless you change its Spout2 name), see-through parts and all, and a **KaliburOfKuda layer** in the Studio shows it, fitted into the layer's box and standing on its bottom edge.
