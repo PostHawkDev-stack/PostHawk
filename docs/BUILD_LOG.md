@@ -1361,6 +1361,22 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
   A second commit, made now that step 80's `.gitattributes` is in the folder, puts all eight right.
 - Nothing in the programs changed.
 
+## Step 82. The second commit read back, and recordings of the streams (2026-11-29)
+
+- **The second commit, read back from your computer:** both repositories are pushed, and GitHub's copy is at
+  the same commit as yours. PostHawk: 170 files, all the same as the build byte for byte, the six `.bat` files
+  with their Windows line endings. KaliburOfKuda 2D: 127 files; 123 are the same as the build, and the other 4
+  are the default character's own files, which were made on your computer.
+- **Why GitHub Desktop first showed 5 changed files, not 11:** git looks at a file again only when its size or
+  date has changed. The `.bat` files in the folder were never wrong, only the copies inside the first commit,
+  so git passed over them. Writing the same six files again, unchanged, gave them a new date, and git then
+  saw the difference.
+- **Recordings (your wish):** the README has a new part, "See it running", with the five YouTube recordings of
+  your streams, in the order you gave them. *Not checked:* the build environment could not open YouTube, so
+  their titles, dates and whether anyone can watch them were not seen from here; what they show is in your
+  words.
+- Nothing in the programs changed.
+
 ## The checks today
 
 | Test file | What it covers | Checks |

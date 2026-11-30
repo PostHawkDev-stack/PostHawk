@@ -24,6 +24,18 @@ live: one stream sent to Kick, Twitch and YouTube at once through the funnel. Wi
 the AI what is on a screen or a window, so it can talk about it. With hearing on, the AI hears you on your microphone
 (turned into words on your computer) and answers you, after donations, subs and raids and before regular chat.
 
+## See it running
+
+These are recordings of live streams made with PostHawk while it was being built. They show the AI talking on
+its own when chat is quiet, answering chat, and the avatar's mouth following the voice as it speaks. Each was
+made with the build of its day, so some of what you see is older than this version.
+
+1. https://www.youtube.com/watch?v=-z3aaGTv5TE
+2. https://www.youtube.com/watch?v=OX41uDP20q8
+3. https://www.youtube.com/watch?v=iPPaM78zTFk
+4. https://www.youtube.com/watch?v=RI7daqhBhdE
+5. https://www.youtube.com/watch?v=W1uLtsgiQfs
+
 ## Start it (Windows)
 
 **Setting it up from nothing?** INSTALL.md walks through every part, from Python to going live.
