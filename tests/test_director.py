@@ -541,13 +541,13 @@ class YouOnTheMic(unittest.TestCase):
     def test_after_priority_and_before_chat(self):
         b = Bench()
         b.send("chat", "Ana", "hello")
-        b.send("creator", "Zaikiri", "Hana, how are you?")
+        b.send("creator", "Robin", "Hana, how are you?")
         b.send("raid", "Lee", "", count=20)
         b.control("start")
         for _ in range(3):
             b.brain("Okay!")
             b.voice_done()
-        self.assertEqual(b.started(), ["Lee raided with 20 viewers", "Zaikiri (mic): Hana, how are you?", "Ana: hello"])
+        self.assertEqual(b.started(), ["Lee raided with 20 viewers", "Robin (mic): Hana, how are you?", "Ana: hello"])
         asks = [d["context"] for d in b.of("brain.ask")]
         ctx = asks[1]
         self.assertTrue(ctx["creator"])

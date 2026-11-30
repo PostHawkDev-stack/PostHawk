@@ -50,7 +50,8 @@ made with the build of its day, so some of what you see is older than this versi
 
 To check that everything works on your computer, double-click **Run the tests.bat**.
 
-On a Mac or Linux, run `python3 start_posthawk.py` and `python3 run_tests.py` from this folder.
+On a Mac or Linux, run `python3 start_posthawk.py` and `python3 run_tests.py` from this folder. PostHawk is made
+for Windows: away from it the internet funnel stays closed, so it works offline only there (docs/NETWORK_FUNNEL.md).
 
 ## What you see
 
@@ -84,7 +85,7 @@ show, unloads every plugin and closes the internet funnel.
 | `start_posthawk.py`, `run_tests.py` | What the first two .bat files run. |
 | `tools/` | What "Bring in AI files.bat" runs, and the part of the outer wall that asks Windows' permission (`outer_wall.py`). |
 | `posthawk/` | The core: the base itself. Only our own code, on top of Python's standard library. |
-| `plugins/` | Plugins, one folder each. Eleven come with PostHawk. |
+| `plugins/` | Plugins, one folder each. Sixteen come with PostHawk. |
 | `docs/` | The guides (below). |
 | `tests/` | Automatic checks. |
 | `data/` | Created on first start: your settings, private values (like stream keys), your AI's character and today's topic. |
@@ -108,6 +109,8 @@ shared release (see `.gitignore`).
 - docs/KALIBUROFKUDA.md: showing a KaliburOfKuda avatar (its own program, from
   https://github.com/PostHawkDev-stack/KaliburOfKuda2d) on your stream, and moving her with the show.
 - docs/BUILD_LOG.md: every step of building PostHawk, and what has been checked and what has not.
+- docs/DEV_NOTES.md: the research page. Every problem met while building PostHawk, its cause and its fix, sorted by
+  subject, with what is still not explained and what PostHawk does not do.
 
 ## The plugins that come with it
 
@@ -142,7 +145,7 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 
 ## What has been checked and what has not
 
-**Checked:** 668 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
+**Checked:** 670 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
 - the show rules, plugins, the funnel and its guard, starting up, the license check and the window logic (with each
   platform's stream and chat side by side on the Plugins page, and the Internet page in groups);
 - the WebSocket client, and the VTube Studio avatar (against a strict stand-in that follows VTube Studio's API documentation);
@@ -188,10 +191,11 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 - the release zip: only what may be shared, and no zip when a stream key, a personal path or a Live2D file would go in.
 
 **Seen working on Windows (Python 3.15):**
-- every automatic check, with the real window toolkit (2026-11-28): 603 ran and passed; the other 60 need numpy, OpenCV and Pillow, which only the AI Python has, or another operating system, and are skipped, not failed;
+- every automatic check, with the real window toolkit (2026-11-29): 609 ran and passed; the other 61 need numpy, OpenCV and Pillow, which only the AI Python has, or another operating system, and are skipped, not failed;
 - KaliburOfKuda 2D with PostHawk: her picture on a KaliburOfKuda layer over Spout2, opened with Open KaliburOfKuda, and the AI changing her mood by itself from what it said;
 - the window itself (black background, white text, dark title bar), and a rehearsal donation answered first;
-- the VTube Studio avatar with the real VTube Studio: it responded correctly to a chat message and a donation;
+- the VTube Studio avatar with the real VTube Studio: it responded correctly to a chat message and a donation, and
+  its mouth follows the Kokoro voice (2026-11-18);
 - the Windows built-in voice, and the leak test on the Internet page;
 - the local AI brain (Gemma 3 12B on an NVIDIA Quadro P6000) and the Kokoro voice. Both load within a minute, and a
   rehearsal donation was answered directly in the chosen voice;
@@ -217,6 +221,10 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 - the NVIDIA encoder (NVENC) on a chosen card: an RTX 3060 encoding with FFmpeg 7.1.1 on NVIDIA driver 580, live on
   YouTube (docs/ASSEMBLY_GUIDE.md, "NVENC with an older driver");
 - PostHawk's icon on the window, the taskbar and the desktop shortcut, and the intro when it opens.
+- the other voices: the Edge voice through the funnel, the ElevenLabs voice, and the Piper voice with English, German
+  and Japanese voices;
+- each platform's own stream log and recording, a platform waiting for a steady start (YouTube showed the stream 3
+  times of 3), and every page scrolling on a smaller screen.
 - "Install AI Python.bat" for real (2026-11-29): from the release zip unzipped into a new folder, it made the AI
   Python from nothing with every package at its tested version, and every part's check said "works" (the brain
   with the graphics card). That PC already had Python 3.12.
@@ -227,13 +235,12 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 
 **Not checked yet:**
 - Super Chats and memberships from the real YouTube (they work the same way in the tests).
-- The avatar's mouth following the Kokoro voice in VTube Studio.
 - Gifted subs and hosts from the real Kick (they work the same way in the tests). Kick chat is built from community
   descriptions, not Kick's documentation, so Kick can change it without notice.
-- The microphone in the stream.
 - "Install AI Python.bat" on a PC without Python 3.12: its offer to download Python 3.12 has not been tried for
   real. (The rest of it has: see "seen working" above.)
-- docs/BUILD_LOG.md, "Still to check on the PC", lists what is left, step by step.
+- docs/BUILD_LOG.md, "Still to check on the PC", lists what is left, step by step. docs/DEV_NOTES.md, "Still open",
+  is the short list, with what was never explained.
 - If you have several Pythons, "Start PostHawk.bat" uses the newest one (3.15 on the first test PC). The
   `set "PICK=-3"` line in both .bat files lets you choose another, for example `-3.12`.
 

@@ -12,7 +12,7 @@ browser script):
   StreamHostEvent (host_username, number_viewers, optional_message);
 - emotes in a message look like [emote:37226:KEKW];
 - the chatroom number comes from kick.com/api/v2/channels/<name> ("chatroom": {"id": ...}); in those links
-  a name's _ becomes - (MJ_ARIES -> mj-aries).
+  a name's _ becomes - (Hawk_Stream -> hawk-stream).
 The chat key (Pusher's "app key"): Kick changed it in mid-October 2026. The old key 32cbd69e4b950bf97679 is
 now turned away with "App key ... not in this cluster" (code 4001), as seen on the PostHawk PC on 2026-11-15.
 Kick's own website asks for the current one before connecting: POST web.kick.com/api/v1/realtime/connection

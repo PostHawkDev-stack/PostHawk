@@ -34,7 +34,7 @@ class Reading(unittest.TestCase):
                       ' "hawkstream" '):
             self.assertEqual(kick.channel_from(typed), "hawkstream", typed)
         self.assertEqual(kick.channel_from("kick.com/hawk-stream_2"), "hawk-stream-2", "Kick's links use - for _")
-        self.assertEqual(kick.channel_from("MJ_ARIES"), "mj-aries")
+        self.assertEqual(kick.channel_from("Hawk_Stream"), "hawk-stream")
         for bad in ("", "hi there", "a", "https://example.com/x y", "kick.com/"):
             self.assertEqual(kick.channel_from(bad), "", bad)
 

@@ -1,6 +1,7 @@
 """The internet funnel: closed by default, approved destinations only, everything logged,
 and a guard that stops anything trying to go around it."""
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -8,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support.helpers import wait_for            # noqa: E402
+from support.helpers import ROOT, wait_for      # noqa: E402
 
 from posthawk import funnel as funnel_module    # noqa: E402
 from posthawk.bus import Bus                    # noqa: E402
@@ -241,6 +242,27 @@ class Guard(unittest.TestCase):
         ok, words = self.f.leak_test()
         self.assertTrue(ok, words)
         self.assertIn("passed", words)
+
+
+class NamedAddresses(unittest.TestCase):
+    """Python turns every named address into bytes with its "idna" encoding, found by importing a module the
+    first time it is needed; if that first import fails, Python calls the encoding unknown for good. The funnel
+    looks it up once at the start (the note at the top of posthawk/funnel.py says why)."""
+
+    def use_it(self, first):
+        """A fresh Python: do `first`, then make the encoding's module impossible to import, then use it."""
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); " + first +
+                "sys.modules['encodings.idna'] = None; print('example.com'.encode('idna').decode())")
+        return subprocess.run([sys.executable, "-c", code, str(ROOT)], capture_output=True, text=True, timeout=120)
+
+    def test_the_encoding_for_named_addresses_is_ready_from_the_start(self):
+        r = self.use_it("import posthawk.funnel; ")
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "example.com"), r.stderr)
+
+    def test_that_check_really_works(self):
+        r = self.use_it("")                 # without the funnel, the same failed import leaves it unknown
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("unknown encoding: idna", r.stderr)
 
 
 if __name__ == "__main__":

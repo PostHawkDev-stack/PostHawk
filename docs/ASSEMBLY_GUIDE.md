@@ -35,7 +35,11 @@ If you have several versions, "Start PostHawk.bat" and "Run the tests.bat" use t
 
 ## Mac and Linux
 
-The core and its window are built to run there too. Only the Windows voice plugin is Windows-only. So far they have only been tested there without a screen. Install Python 3.11 or newer, with tkinter, from your system's usual source. Then run `python3 run_tests.py` and `python3 start_posthawk.py` from the PostHawk folder.
+The core and its window are built to run there too, and the automatic checks pass on Linux. But PostHawk is made for Windows, and away from Windows much is missing:
+- the internet funnel stays closed, because its outer wall is made of Windows' firewall rules (docs/NETWORK_FUNNEL.md). So there is no chat, no stream and no online voice;
+- the Windows voice, the sound player the other voices use, the Studio's Spout2 picture, screen and window capture and per-program sound are Windows-only.
+
+Mac and Linux have only been tried without a screen. To look around: install Python 3.11 or newer, with tkinter, from your system's usual source, then run `python3 run_tests.py` and `python3 start_posthawk.py` from the PostHawk folder.
 
 ## What the plugins that come with PostHawk need
 

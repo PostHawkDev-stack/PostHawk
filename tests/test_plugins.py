@@ -511,7 +511,7 @@ class Slots(unittest.TestCase):
             from posthawk.plugins import Hearing
             class Plugin(Hearing):
                 def start(self):
-                    self.heard("Hana, hello", user="Zaikiri")
+                    self.heard("Hana, hello", user="Robin")
                 def on_event(self, topic, data):
                     if topic == "say":
                         self.heard("heard you say: " + data["text"])
@@ -525,7 +525,7 @@ class Slots(unittest.TestCase):
         s = Stage(root)
         s.m.start_all()
         self.assertTrue(wait_for(lambda: s.posted and s.state("liar") == "error"))
-        self.assertEqual(s.posted[0], ("creator", {"user": "Zaikiri", "text": "Hana, hello", "platform": "mic",
+        self.assertEqual(s.posted[0], ("creator", {"user": "Robin", "text": "Hana, hello", "platform": "mic",
                                                    "source": "ears", "data": {}}))
         self.assertTrue(s.log_has("a chat plugin cannot speak for the streamer"))
         s.bus.publish("say", {"text": "hi there"})

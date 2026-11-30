@@ -14,12 +14,17 @@ And the funnel opens only while the **outer wall** is up: Windows' own firewall 
 
 Everything else is refused, and every attempt, allowed or refused, is written in plain words to `logs/network.log` and shown on the Internet page.
 
-Only three plugins that come with PostHawk use the internet, all on port 443, encrypted:
+Six things that come with PostHawk use the internet, all on port 443, encrypted. The three chat plugins:
 - **YouTube live chat** reaches `www.googleapis.com`, YouTube's official API. docs/ASSEMBLY_GUIDE.md, "YouTube live chat", says exactly what it sends and receives.
 - **Twitch chat** reaches `irc-ws.chat.twitch.tv`, Twitch's chat server. It sends only a visitor name and your channel's name, and receives your chat.
 - **Kick chat** reaches `ws-us2.pusher.com`, the chat service Kick uses (run by a company called Pusher), `web.kick.com`, to ask which chat key Kick's own website uses now (Kick changes it now and then), and once `kick.com`, to look up your chatroom number (not needed if you type the number in). It sends only your channel's name, its chatroom number and a made-up visitor ID, and receives your chat. This way of reading Kick chat is not official: docs/ASSEMBLY_GUIDE.md, "Kick chat", explains. On the Internet page the three share one switch, under Kick.
 
-All three are off at first, and their addresses are listed on the Internet page but not approved until you approve them.
+And three more:
+- **The Studio's Go live** sends your stream to each platform you switched on: Kick's stream server (`fa723fc1b171.global-contribute.live-video.net`), Twitch's (`ingest.global-contribute.live-video.net`) and YouTube's (`a.rtmps.youtube.com`). Each has its own switch on the Internet page, under its platform.
+- **The Edge voice** sends each sentence the AI says to `speech.platform.bing.com`, Microsoft's online voices (below, "Helper programs and the door").
+- **The ElevenLabs voice** sends each sentence the AI says, and your ElevenLabs API key, to `api.elevenlabs.io`.
+
+All of them are off at first, and their addresses are listed on the Internet page but not approved until you approve them.
 
 ## The Internet page
 
@@ -102,7 +107,7 @@ Helper programs (the brain, the voices, hearing, vision and the Studio's helpers
 
 ## Quick answers
 
-- **Does PostHawk send anything anywhere right now?** Not unless you switched on a chat plugin (YouTube, Twitch or Kick), the Edge or ElevenLabs voice, approved its address, built the outer wall and opened the funnel. The funnel starts closed, and the network log would show any attempt.
+- **Does PostHawk send anything anywhere right now?** Not unless you switched on a chat plugin (YouTube, Twitch or Kick), a platform's Stream, or the Edge or ElevenLabs voice, approved its address, built the outer wall and opened the funnel. The funnel starts closed, and the network log would show any attempt.
 - **Why will the funnel not open?** The outer wall is down. The Internet page says why, under THE OUTER WALL. Usually: press Build the outer wall (once), and if the show was already on, end it and start it again.
 - **What is the outer_wall folder?** PostHawk's own copy of the AI Python's program file, the one Windows blocks. It is made on your PC and kept out of the shared release. If you delete it, the wall is down until you build it again.
 - **How do I remove the wall completely?** Internet page: Take it down. Then delete the outer_wall folder. PostHawk's helpers then run on the AI Python as before, and the funnel stays closed.

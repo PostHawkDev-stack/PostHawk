@@ -306,11 +306,11 @@ class ThePlugin(unittest.TestCase):
         p = self.p
         p.helper = StandInHelper()
         p.gate = self.module.listening.Gate(self.module.listening.NAME, ["Hana"], follow=20)
-        p.who, p.last, p.said = "Zaikiri", "", ""
+        p.who, p.last, p.said = "Robin", "", ""
         p.helper.items = [{"text": "Hana, what do you think of this boss?", "ago": 0.2, "length": 2.0, "seconds": 0.6},
                           {"text": "ok chat", "ago": 0.1, "length": 0.5, "seconds": 0.2}]
         p.tick()
-        self.assertEqual(p._host.posted, [("creator", {"user": "Zaikiri", "text": text, "platform": "mic",
+        self.assertEqual(p._host.posted, [("creator", {"user": "Robin", "text": text, "platform": "mic",
                                                        "source": "creator_mic", "data": {}})
                                           for text in ("Hana, what do you think of this boss?", "ok chat")],
                          "its name, then what you went on to say")

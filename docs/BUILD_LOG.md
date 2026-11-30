@@ -2,7 +2,7 @@
 
 Every step of building PostHawk, in order: what was done, why, and how it was checked.
 
-"Checked" means an automatic test passes. The tests ran in the build environment, on Linux, with Python 3.11, 3.12, 3.13 and 3.14. That environment has **no screen and no window toolkit**, so the window was tested against a strict stand-in (`tests/support/faketk`) and **has not been seen yet**. "Run the tests.bat" on a Windows PC runs the same window tests against the real thing.
+"Checked" means an automatic test passes. The tests ran in the build environment, on Linux, with Python 3.11, 3.12, 3.13 and 3.14. That environment has **no screen and no window toolkit**, so there the window is tested against a strict stand-in (`tests/support/faketk`). "Run the tests.bat" on a Windows PC runs the same window tests against the real thing; that was first done on 2026-11-14 and has been done again after changes since (the newest run is in the newest steps).
 
 The base was built in sessions with Claude:
 - **2026-11-13:** steps 1 to 10.
@@ -485,7 +485,7 @@ A careful read-through of steps 1 to 10 found these, and each was fixed:
   - **Kick chat asks for the key.** Before each connection, it asks `web.kick.com` (a new, third address) for the current key, the way Kick's website does, and remembers the key it gets. Without that address, it uses the key it knows: the last one Kick gave it, or the new key it now comes with.
   - **Turned away once: ask again.** The first time the chat service turns PostHawk away (codes 4000 to 4099), the plugin asks Kick again and connects once more, so a key change during a stream heals by itself. Turned away again before getting in: it stops and says why in plain words: approve `web.kick.com`, or the plugin needs an update, or what Kick offered instead of Pusher.
   - If Kick names another Pusher cluster than `us2`, the plugin says it needs an update: it may only connect to the address it lists.
-  - In Kick's links a name's `_` becomes `-` (for example `MJ_ARIES` becomes `mj-aries`), so the lookup now uses that form.
+  - In Kick's links a name's `_` becomes `-` (for example `Hawk_Stream` becomes `hawk-stream`), so the lookup now uses that form.
   - **The web client** can now send JSON (`JsonClient.post`).
 - **Checked by:**
   - `tests/test_kick_chat.py` (27, six new), against the pretend Kick, which now has `web.kick.com` too and turns an old key away with 4001 like the real one. New checks: reading Kick's answer about the key; a new key from Kick, used and remembered; a key change while reading; turned away for good after one more try; Kick naming another cluster; without `web.kick.com` (the known key is used); and an old remembered key without `web.kick.com` (it says to approve it, and after approving, it gets in).
@@ -1096,7 +1096,7 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
 - **Seen on your PC before this step (2026-11-28):** with KaliburOfKuda 2D opened from PostHawk she loads, her hotkeys work, and the AI changed her mood by itself from what it said (step 66). Run the tests.bat, with the real window toolkit: everything passed, 603 checks ran and 60 were skipped (56 need numpy, OpenCV and Pillow, which only the AI Python has; 4 are about other systems or are done by hand on Windows). Two earlier runs that evening stopped in one check from step 62 ("every page scrolls"), which leaned on the stand-in window toolkit in three places; the check was mended, the program was right.
 - **What is carried over (shared):** exactly what `tools/make_release_zip.py` and `tests/test_release.py` already count as the release: everything `.gitignore` does not keep out. 169 files: the core (`posthawk/`), the 16 plugins, the tools, the checks, the guides, the five .bat files, the icon and the intro.
 - **What is not (yours, or other people's):** `data/` (settings, stream keys, character, scenes), `logs/`, `live2davatar/`, `models/`, `ai_python/`, `FFmpeg/`, `outer_wall/`, and, found in this pass, **`moth_pictures/`**: six of your own pictures in PostHawk's folder that `.gitignore` did not name, so a release zip or a `git add` would have taken them. `.gitignore` names it now. (The pictures themselves were not touched.)
-- **Looked for and not found in the shared files:** a personal path, your names or handle, a stream key or other private value, a model or Live2D file, a file over 50 MB (the release tool's own check, and a search by hand).
+- **Looked for and not found in the shared files:** a personal path, your names or handle, a stream key or other private value, a model or Live2D file, a file over 50 MB (the release tool's own check, and a search by hand). *(Wrong about names: step 83 found some and replaced them.)*
 - **Guides brought up to date:** README (the number of checks; what has been seen on Windows, with today's run and KaliburOfKuda 2D; an old "330 newest checks not yet run on Windows" line taken out), docs/KALIBUROFKUDA.md (KaliburOfKuda 2D is a separate program you get on its own).
 - **The ship-ready copy:** the 169 files placed in `F:\Parity GitRepo\PostHawk`, beside KaliburOfKuda2d's, each read back and compared byte for byte (the two pictures compared by their own bytes as sent).
 - **Checked by:** every check, on Python 3.11, 3.12, 3.13 and 3.14 here, run in a folder holding only the 169 files.
@@ -1377,13 +1377,165 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
   words.
 - Nothing in the programs changed.
 
+## Step 83. The research page, and what combing through everything turned up (2026-11-29)
+
+- **You asked for** a research page showing what problems came up while PostHawk was built and what was done
+  about each, made by combing through everything about PostHawk.
+- **What was read:** this log in full (steps 1 to 82, the checks table, "Still to check" and "Next steps"),
+  the README and the other guides, the release checks, and the project's own notes on how each step was done.
+- **New: docs/DEV_NOTES.md.** Sorted by subject: starting the AI models, reading chat, the picture, the sound,
+  going live, staying live, stream keys, what the AI says, voices, the funnel and its outer wall, the window and
+  the checks, installing and sharing; then dead ends, what is still open, what PostHawk does not do, and what
+  was learned. Each note says what was seen, the cause, the fix, and how sure it is: proven, fix seen working
+  with the cause not proven, checked here only, or not explained. First guesses that were wrong are kept.
+  Almost every note points to its step here; the few facts that were only in the project's working notes are
+  written down just below. The README lists it among the guides.
+- **Written into this log for the first time** (each was noted at the time in the project's working notes, not
+  here):
+  - **Steps 51 and 52, seen on your PC:** 2026-11-19, four hours into the third 12-hour stream, on all three
+    platforms: "seen working and no issues as of yet". No slow moment like step 51's was looked for in the logs
+    of that stream or the later ones, so the clock going on after a skip is still proven by its check only.
+  - **Step 57, seen on your PC:** 2026-11-21, a stream of about five hours on Twitch: about 35 to 43 of her own
+    talks held back an hour (stream #4: about 210 an hour on average), the longer wait used once, and every
+    setting you changed during the stream logged with its time. Its promotion signs left three Kick bots out
+    during stream #5 (2026-11-23).
+  - **Step 35:** pressing Build the outer wall while the show was on failed with Windows' access error (WinError
+    5): the helpers were running on the copy it wanted to replace. Your decision that the wall is built with the
+    show off followed from that.
+  - **Step 54:** a check found that on Linux, closing a connection did not wake a thread that was reading it; the
+    door shuts a connection down before closing it.
+  - **Step 59, afterwards (2026-11-21):** a second vision model would not load on your PC because the plugin's
+    projector setting still pointed at the first model's projector file. Each model needs its own. Whether it
+    was put right afterwards has not been checked.
+  - **Delivering files:** on 2026-11-15 a file was reported as written to your PC while the PC still held the old
+    one. Since then every delivered file is read back and compared byte for byte; that caught the same thing
+    twice more (after steps 37 and 48). The copying also re-saved PNG pictures in its own way (the same pixels,
+    different bytes), so pictures were compared by their pixels (step 36).
+  - **The release check caught, before delivery:** a personal folder path in a new test (step 41) and a test
+    that used numpy directly (step 32).
+  - **Thought about and not built:** drawing the Studio's picture on the graphics card (it could not be tested
+    in the build environment); a second voice to step in when the Edge voice drops a sentence (you found the
+    change of voice more jarring than a skipped sentence, 2026-11-21); recording the stream to a file (planned on
+    2026-11-19: with or without going live, in two-hour parts, saved as MP4); a "log in with Twitch" option, as
+    the way out if Twitch ever closes the visitor login.
+- **Checked in the code for the page (2026-11-29):** none of the three chat plugins acts on a moderator
+  deleting a message or banning a viewer. YouTube's notices of these are left out on purpose (step 20), and
+  Twitch's and Kick's are not read. So a message already waiting is not taken out of the line. The page says so
+  under "What PostHawk does not do".
+- **Found while combing, and put right:**
+  - **Names.** Step 67 said that no name or handle of yours was in the shared files. That was wrong. Your
+    handle stood in for the streamer in five of the checks' files (12 places); the name of one of your
+    characters was in another check; and another streamer's Kick channel name, copied from a community tool's
+    example, was in a check, a comment in `plugins/kick_chat/kick_api.py` and step 25 of this log. All are
+    made-up names now. Searched for again afterwards, by hand: none left. The repository's first commits still
+    hold them. **Your answer (22:49):** they are names you use at times and may be in there; the one thing that
+    must never be in a shared file is your real name. So the history is left as it is. After step 85's pass you
+    went through every name it listed: none is close to yours.
+  - **docs/NETWORK_FUNNEL.md** still said that only three plugins use the internet. Six things do: the three
+    chat plugins, the Studio's Go live, the Edge voice and the ElevenLabs voice. It lists all six.
+  - **docs/ASSEMBLY_GUIDE.md, "Mac and Linux",** still said that only the Windows voice is Windows-only. Since
+    the outer wall (step 34) the funnel never opens away from Windows, and the other voices' sound player,
+    Spout2, capture and per-program sound are Windows-only too. It says so, and so does the README.
+  - **README:** "Eleven" plugins (there are sixteen); the newest run of the checks on your PC (2026-11-29: 607
+    ran, 61 skipped); two things listed as "not checked yet" that this log records as seen (the avatar's mouth
+    following the Kokoro voice, 2026-11-18, and the microphone in the stream, 2026-11-17); and the other
+    voices, the stream logs, the steady start and scrolling pages added to what was seen working.
+  - **This log's opening** said the window "has not been seen yet". It was first seen on 2026-11-14.
+- **Found and left for you to decide:** "reading a popped-out chat with vision" is still listed as a next step
+  (README, and "Next steps" below). It was never built, and with three chat plugins it may not be needed.
+- **Looked at after your answer: where a real name could get in without anyone typing it into a file.**
+  - The name and address that git stamps on every commit, in both repositories: the project's own account name
+    and mailbox, not a person's name. That mailbox can be seen by anyone once a repository is public.
+  - The default character's credits in KaliburOfKuda 2D: the line "Brought to KaliburForge by" holds a handle
+    you use. Its two pictures have no notes written inside them.
+  - Personal folder paths: none in any shared file (the release check).
+
+  The names were compared by a small program that says only what kind of name it finds, so that no name it did
+  not already know was read.
+- **Changed in the programs:** one comment. In the checks: names only.
+- **Checked by:** all 668 checks, run in the build workspace. In the first run one group failed, for a reason
+  that had nothing to do with this step: that is step 84. Each note of the research page was read against its
+  step in this log before it was sent.
+
+## Step 84. A failure seen once: "unknown encoding: idna" (2026-11-29)
+
+- **Seen (22:12, in the build workspace, during step 83's run of all the checks):** one group failed, "the
+  examples in the plugin guide". Its log: "Getting ready: plugins are loading." and in the same second
+  "[Example chat connection] problem while its regular check: LookupError: unknown encoding: idna", then the
+  same line again at each try, 5 seconds apart. Run on its own three times the group passed, and so did the
+  next full run. It had not failed before in any run.
+- **What it is, in two halves:**
+  1. `posthawk/plugins.py` (`_load`) puts each plugin's folder at the front of Python's module search path
+     (`sys.path`) while that plugin's code is loaded, and takes it away again afterwards. Other plugins are
+     already running on their own threads by then. If another thread is in the middle of an import at the
+     moment the folder is taken away, the list it is walking along shifts under it and it can pass over the
+     very folder that holds the module. *Shown here:* with one thread doing what the loader does, a plain
+     `import` of a module that is there failed 3 to 6 times in 150,000 tries on Python 3.11, 3.12 and 3.13
+     (with the threads made to take turns far more often than usual, to bring it out).
+  2. Every connection to a named address makes Python turn the name into bytes with its "idna" encoding.
+     Python finds an encoding by importing a module the first time it is asked for, and it remembers a
+     failed try: from then on the encoding is "unknown" for as long as the program runs. *Read in Python's
+     own code (`encodings/__init__.py`, "Cache misses").*
+- **What that would mean on a stream:** if the first connection of a session fell into that moment, every
+  later connection to a named address would fail until PostHawk was started again: each chat, each
+  platform's stream, the online voices. *Never seen on your PC.* The moment is very short; the checks ran
+  some eighty times here before it showed once.
+- **Changed:** `posthawk/funnel.py` looks the "idna" encoding up once when it is first imported, which is in
+  the main thread, before any plugin thread exists. One line, and a note beside it saying why. Nothing else
+  in the programs changed.
+- **Not changed, on purpose:** the loader itself. It still edits the search path while other threads run, so
+  some other first-time import in a plugin's thread can still fail once in a great while; unlike the
+  encoding, that is tried again at the plugin's next turn. Changing how plugins find the files beside them
+  is a change to the heart of PostHawk and wants its own step, and your go.
+- **Checked by:** `tests/test_funnel.py` (2 new): in a fresh Python, after the funnel is imported, the
+  encoding still works when its module can no longer be imported; and without the funnel the same thing
+  leaves it "unknown", which proves the first check. The first check fails on the funnel as it was (tried
+  on Python 3.11 and 3.13). All 670 checks pass here.
+- **How sure:** both halves are shown. That they are what happened in that one run fits, and cannot be played
+  back.
+- **Seen on your PC (2026-11-29, 23:05, Python 3.15, the real window toolkit):** every group passes: 609 checks
+  ran, 61 skipped (numpy and the like are only in the AI Python). The funnel's group has its 21 checks, the two
+  new ones among them, so the new check passes on Windows too. The window group took 28.5 seconds: a second
+  clean run since step 79. This is also the first run on your PC of steps 80 to 83.
+
+## Step 85. An adversarial pass for names (2026-11-29)
+
+- **You asked** for an adversarial pass on the files: what name might an outsider take for yours, and has
+  anything slipped through?
+- **What was gone through:** every shared file of both repositories (171 for PostHawk, with what is waiting to
+  be committed; 127 for KaliburOfKuda 2D), the insides of the pictures, the icon and the intro's zip, and the
+  earlier commits. For the commits, each one's files were first confirmed byte for byte against the builds
+  kept in the build workspace, and then those builds were searched.
+- **Looked for:** e-mail addresses, @-handles, links with a user's name in them, drive and home-folder paths,
+  every line that credits or names an author, every capitalised word that is never used as an ordinary word,
+  every name standing where a viewer's, a streamer's or a channel's name would stand, notes hidden inside
+  pictures, phone numbers, long numbers, and place names.
+- **Found: no real person's name.** Three names point at whoever is behind the project: the handle in the
+  default character's credits in KaliburOfKuda 2D, the project's own account name and mailbox stamped on
+  every commit, and, in PostHawk's first commits only, the name that stood in for the streamer in the checks.
+  Every other personal name is a made-up viewer or channel in a check, a character, or a voice's name. The
+  whole list was given to you.
+- **Also listed for you:** what is not a name and still says something about the project's own setup, such as
+  the recordings linked in the README and the times stamped on the commits.
+- **Your answer (23:05):** none of the names is close to yours. The times on the commits may stay, and the
+  recordings were meant as test cases from the start. Nothing was changed.
+- **Found on the way: a note inside the icon's picture.** `assets/posthawk.png` carries a signed Content
+  Credentials note: "Claude provided this file at the request of a user and may have created or modified the
+  file contents." It was attached when the file was copied to your PC, which is why step 36 found that
+  picture's bytes changed though not one pixel had. It holds random identifiers and the signer's certificates,
+  and nothing that names you. `assets/posthawk.ico`, the intro's pictures and KaliburOfKuda's two pictures have
+  none. It is left in: it is true, and the README's Credits already say where the icon came from.
+- **Not looked at, because it cannot be from here:** the GitHub account's own page and the YouTube channel's
+  page. And no search can find a name it has not been given: the lists are for your own eye.
+- Nothing in the programs changed.
+
 ## The checks today
 
 | Test file | What it covers | Checks |
 |---|---|---|
 | `test_core.py` | messages, switchboard, settings, waiting lines (one turn per viewer, taking turns), safe wrapping, thank-you notes, noticing repeats, promotion spam | 44 |
 | `test_director.py` | the show rules, reacting to the screen, you on the mic, its own talk kept fresh and without loose ends, stage directions, and promotion spam left out | 74 |
-| `test_funnel.py` | the funnel and its guard | 19 |
+| `test_funnel.py` | the funnel and its guard, and the encoding for named addresses ready from the start | 21 |
 | `test_plugins.py` | finding, loading and running plugins, and pairing each platform's chat with its stream | 22 |
 | `test_app.py` | the whole show running together, and quick button presses | 14 |
 | `test_launch.py` | starting and closing, missing Python pieces | 4 |
@@ -1415,9 +1567,9 @@ Your run: about 04:58 to 16:50, Twitch, Kick and YouTube at once, "just chatting
 | `test_hearing.py` | hearing you, with stand-ins for the speech model and the sound card | 22 |
 | `test_sound.py` | the Studio's sound mixer, the encoder's sound line, and Windows' per-program sound (its parts that run anywhere) | 23 |
 | `test_wall.py` | the funnel's outer wall: PostHawk's copy of the AI Python, the rules, the wall test, the funnel staying closed while it is down, and tools/outer_wall.py (a stand-in Windows; one real copy of this Python) | 23 |
-| **Total** | | **668** |
+| **Total** | | **670** |
 
-All 668 pass in the build environment (step 77 was run on Python 3.13 there; step 66 was run on Python 3.13 and 3.12 there; two of them run only on Windows and are skipped elsewhere). The Studio's drawing checks, the hearing helper's checks and the sound mixer's checks need numpy (and OpenCV and Pillow), so they run on 3.13 there and are skipped elsewhere.
+All 670 pass in the build environment (step 84 was run on Python 3.11, 3.12, 3.13 and 3.14 there; step 77 was run on Python 3.13 there; step 66 was run on Python 3.13 and 3.12 there; two of them run only on Windows and are skipped elsewhere). The Studio's drawing checks, the hearing helper's checks and the sound mixer's checks need numpy (and OpenCV and Pillow), so they run on 3.13 there and are skipped elsewhere.
 
 ## Still to check on the PC
 
@@ -1473,6 +1625,7 @@ All 668 pass in the build environment (step 77 was run on Python 3.13 there; ste
 46. **The Piper voice** (seen working on 2026-11-22, step 62: English and German at 11:07, "both work good"; Japanese after `piper-tts[ja]`, 17:54: "piper working good now").
 47. **The stronger promotion check** (new, step 64): a bot's first "share your stream in a Kick community" is left out too (the Log page: "a community to share it in"), and no ordinary chat is.
 48. **Her own words move her** (new, step 66). With KaliburOfKuda 2D open through **Open KaliburOfKuda** and a KaliburOfKuda layer talking with the AI's voice: have the AI answer something funny, something puzzling and a donation. Her mouth should move, a donation should set off flutter, the Log page should say "Her words set her mood: ..." now and then, and KaliburOfKuda's Mood row should follow. Then switch on Settings, **Let the AI move its avatar with short stage directions**, and watch for emotes as she speaks; no asterisks or stage directions may be heard or shown in the captions. Say which moods come too easily or never, so the word lists can be tuned.
+49. **Named addresses** (step 84; its checks seen passing on your PC on 2026-11-29, 23:05: 609 ran, 61 skipped). Nothing to see on screen. The fault itself has never shown on your PC.
 
 ## Next steps (from the project plan)
 

@@ -23,8 +23,8 @@ def fresh_settings():
 
 class Events(unittest.TestCase):
     def test_you_on_the_mic(self):
-        e = make_event("creator", user="Zaikiri", text="Hana, look!", platform="mic")
-        self.assertEqual(e.summary(), "Zaikiri (mic): Hana, look!")
+        e = make_event("creator", user="Robin", text="Hana, look!", platform="mic")
+        self.assertEqual(e.summary(), "Robin (mic): Hana, look!")
         self.assertEqual(make_event("creator", text="hi").summary(), "You (mic): hi")
 
     def test_viewer_text_is_cleaned(self):

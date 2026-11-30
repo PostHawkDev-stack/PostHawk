@@ -21,6 +21,7 @@ networking is not covered by it. The outer wall (wall.py) covers those: Windows'
 own firewall blocks every program PostHawk starts, and the funnel opens only while
 that wall is up (the `gate`). docs/NETWORK_FUNNEL.md explains both.
 """
+import codecs
 import collections
 import ipaddress
 import json
@@ -32,6 +33,18 @@ import threading
 import time
 
 from .activity import rotate
+
+# Every connection to a named address makes Python turn the name into bytes with its "idna" encoding. Python
+# finds an encoding by importing a module the first time it is asked for, and if that one import fails it
+# remembers the encoding as unknown for as long as the program runs: every later connection then fails with
+# "LookupError: unknown encoding: idna". The plugin loader (plugins.py, _load) edits the module search path
+# while other plugins' threads are already running, and an import made in just that moment can miss a module
+# that is there. So the encoding is looked up here once, when the funnel is first imported: in the main
+# thread, before any plugin thread exists. (docs/DEV_NOTES.md, section 11; docs/BUILD_LOG.md, step 84.)
+try:
+    codecs.lookup("idna")
+except LookupError:                     # never a reason not to start; a connection would say so itself
+    pass
 
 
 class Blocked(OSError):
