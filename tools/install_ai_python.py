@@ -4,7 +4,7 @@
 What it does, in order, asking before anything is downloaded:
 1. Finds Python 3.12 on this computer (the AI packages are published for it). If there is none, on Windows it
    offers to download the official installer from python.org (3.12.10, the last 3.12 with a Windows installer),
-   checks the file against the MD5 sum python.org publishes, and installs it for this Windows user only.
+   checks the file against the SHA-256 sum python.org publishes for it, and installs it for this Windows user only.
 2. If PostHawk has no `ai_python` folder, makes one (a Python "virtual environment" built on that 3.12) and
    installs every package the plugins that come with PostHawk use, at the versions tested on the PostHawk test
    PC. With an NVIDIA graphics card, llama-cpp-python's graphics card build and NVIDIA's runtime; without one,
@@ -39,7 +39,10 @@ OTHER_FOLDERS = ("ffmpeg",)                                                     
 FOLDER = "ai_python"
 WANT = (3, 12)
 PYTHON_URL = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
-PYTHON_MD5 = "5eddb0b6f12c852725de071ae681dde4"         # as published on python.org's 3.12.10 release page
+# The installer's SHA-256 sum, as python.org publishes it in the file's own parts list (the "SBOM" link on its
+# 3.12.10 release page: PYTHON_URL + ".spdx.json", the package named python-3.12.10-amd64.exe). The release page
+# itself shows only an MD5 sum (5eddb0b6f12c852725de071ae681dde4), which is too weak to trust a program by.
+PYTHON_SHA256 = "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb"
 PYTHON_OPTIONS = ["/passive", "InstallAllUsers=0", "InstallLauncherAllUsers=0", "Include_launcher=1",
                   "PrependPath=0", "Include_test=0", "Shortcuts=0"]   # this user only: no Windows permission asked
 LLAMA_INDEX = {"nvidia": "https://abetlen.github.io/llama-cpp-python/whl/cu124",
@@ -97,8 +100,8 @@ def download(url, target, out=print):
                 out(f"  {done / 1e6:5.1f} of {total / 1e6:.1f} MB")
 
 
-def md5_of(path):
-    h = hashlib.md5()
+def sha256_of(path):
+    h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1024 * 1024), b""):
             h.update(block)
@@ -210,11 +213,11 @@ class Installer:
         try:
             self.say("Downloading...")
             self.fetch(PYTHON_URL, installer, self.say)
-            if md5_of(installer) != PYTHON_MD5:
-                self.say("The downloaded file is not the one python.org published (its MD5 sum differs), so it "
-                         "was not run. Try again later, or install Python 3.12 yourself from python.org.")
+            if sha256_of(installer) != PYTHON_SHA256:
+                self.say("The downloaded file is not the one python.org published (its SHA-256 sum differs), so "
+                         "it was not run. Try again later, or install Python 3.12 yourself from python.org.")
                 return None
-            self.say("The file matches python.org's published MD5 sum. Installing (a small progress window "
+            self.say("The file matches python.org's published SHA-256 sum. Installing (a small progress window "
                      "opens)...")
             code, text = self.run([str(installer)] + PYTHON_OPTIONS, timeout=1800)
             if code != 0:

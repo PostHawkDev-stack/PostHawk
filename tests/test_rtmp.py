@@ -327,9 +327,17 @@ class Sessions(unittest.TestCase):
                 sock.sendall(flv([(rtmp.VIDEO, 5000 + n * 100, keyframe(200) if n % 5 == 0 else frame(200))])[13:])
                 if n == 6:
                     self.assertTrue(wait_for(lambda: server.lines and len(server.lines[0].media) >= 8))
-                    with s.lock:
-                        s.queued = 10 ** 9 + 1              # the line is too slow just now
-            self.assertTrue(wait_for(lambda: s.skipped == 1 and len(server.lines[0].media) >= 10))
+                    # The line is too slow just now. Said by lowering the limit, not by raising s.queued: the
+                    # session's own thread sets that number back to 0 every time it looks (at least every
+                    # quarter second), and when it looked before the next picture came, nothing was skipped
+                    # (once in 82 runs on the test PC, 2026-12-04: "skipped 0, 14 pieces reached the platform").
+                    rtmp.QUEUE_BYTES = -1
+                if n == 7:
+                    self.assertTrue(wait_for(lambda: s.skipped == 1), f"skipped {s.skipped}")
+                    rtmp.QUEUE_BYTES = 10 ** 9              # and the line is fine again
+            self.assertTrue(wait_for(lambda: s.skipped == 1 and len(server.lines[0].media) >= 10),
+                            f"after 8 seconds: skipped {s.skipped} (1 wanted), {len(server.lines[0].media)} pieces "
+                            f"reached the platform (10 wanted), live {s.live}, waiting {s.queued} bytes")
         finally:
             rtmp.QUEUE_BYTES = old
             sock.close()

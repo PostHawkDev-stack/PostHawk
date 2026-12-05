@@ -109,6 +109,50 @@ class Drawing(unittest.TestCase):
         self.assertFalse(has(mine, (255, 70, 145)), "instead of its name")
         self.assertTrue(has(mine, (24, 252, 83)), "a platform without a picture still shows its name")
 
+    def test_only_the_avatar_is_resized_and_the_picture_is_the_same(self):
+        """fitted_visible (step 88) resizes only the part of an avatar's picture that holds something. It must give
+        what resizing the whole picture gave: exactly for a big shrink, within one level of 255 otherwise."""
+        np, cv2 = comp.np, comp.cv2
+        rng = np.random.default_rng(7)
+        self.assertIsNone(comp.fitted_visible(np.zeros((1080, 1920, 4), np.uint8), 620, 780, cv2.INTER_LINEAR))
+        for (fw, fh), (w, h) in (((1920, 1080), (620, 780)), ((1920, 1080), (960, 540)), ((768, 1024), (375, 500)),
+                                 ((1280, 720), (400, 225)), ((1000, 1000), (301, 299)), ((768, 1024), (768, 1024))):
+            for box in ((0.3, 0.2, 0.3, 0.5), (0.0, 0.0, 0.2, 0.2), (0.7, 0.6, 0.3, 0.4), (0.05, 0.05, 0.9, 0.9)):
+                frame = np.zeros((fh, fw, 4), np.uint8)
+                x, y, bw, bh = int(box[0] * fw), int(box[1] * fh), int(box[2] * fw), int(box[3] * fh)
+                frame[y:y + bh, x:x + bw] = rng.integers(0, 256, (bh, bw, 4), dtype=np.uint8)
+                for how, allowed in ((cv2.INTER_LINEAR, 1), (cv2.INTER_AREA, 0)):
+                    whole = np.zeros((h, w, 4), np.uint8)
+                    part = np.zeros((h, w, 4), np.uint8)
+                    for canvas, got in ((whole, comp.visible_part(cv2.resize(frame, (w, h), interpolation=how))),
+                                        (part, comp.fitted_visible(frame, w, h, how))):
+                        pixels, px, py = got
+                        canvas[py:py + pixels.shape[0], px:px + pixels.shape[1]] = pixels
+                    off = int(np.abs(whole.astype(int) - part.astype(int)).max())
+                    self.assertLessEqual(off, allowed, ((fw, fh), (w, h), box, how))
+
+    def test_a_solid_capture_is_copied_and_looks_the_same(self):
+        """A screen or game with nothing see-through is copied onto the picture instead of mixed in (step 88)."""
+        np = comp.np
+        rng = np.random.default_rng(8)
+        c = comp.Compositor(320, 180)
+        c.set_layers([{"id": "bg", "kind": "color", "x": 0, "y": 0, "w": 320, "h": 180, "color": "#204060"},
+                      {"id": "cap", "kind": "capture", "x": 20, "y": 10, "w": 200, "h": 120}])
+        game = rng.integers(0, 256, (120, 200, 4), dtype=np.uint8)
+        game[:, :, 3] = 255
+        self.assertTrue(comp.is_solid(game))
+        self.assertTrue(c._patch(c.layers[1], None, lambda layer: game).opaque)
+        picture = c.draw(capture=lambda layer: game)
+        self.assertTrue(np.array_equal(picture[10:130, 20:220], game[:, :, :3]))
+        self.assertEqual(tuple(int(v) for v in picture[5, 5]), (0x60, 0x40, 0x20), "the background around it")
+        window = game.copy()
+        window[:30] = 0                                  # a window with a see-through part is still mixed
+        self.assertFalse(comp.is_solid(window))
+        self.assertFalse(c._patch(c.layers[1], None, lambda layer: window).opaque)
+        picture = c.draw(capture=lambda layer: window)
+        self.assertEqual(tuple(int(v) for v in picture[20, 100]), (0x60, 0x40, 0x20), "the background shows through")
+        self.assertTrue(np.array_equal(picture[40:130, 20:220], window[30:, :, :3]))
+
     def test_vtube_studio_cropped_and_fitted(self):
         np = comp.np
         frame = np.zeros((36, 64, 4), np.uint8)

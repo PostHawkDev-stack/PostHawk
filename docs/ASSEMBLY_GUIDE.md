@@ -94,7 +94,7 @@ These two plugins run real AI models on your own computer. None of what they nee
 ### The one-click way: Install AI Python.bat
 
 Close PostHawk, then double-click **Install AI Python.bat** in the PostHawk folder. It:
-1. Looks for Python 3.12 (the version the AI packages are published for). If there is none, it offers to download the official installer from python.org (3.12.10, the last 3.12 with a Windows installer), checks the file against the MD5 sum python.org publishes for it, and installs it for your Windows user only. No Windows permission prompt is needed.
+1. Looks for Python 3.12 (the version the AI packages are published for). If there is none, it offers to download the official installer from python.org (3.12.10, the last 3.12 with a Windows installer), checks the file against the SHA-256 sum python.org publishes for it, and installs it for your Windows user only. No Windows permission prompt is needed.
 2. Makes the `ai_python` folder and installs every package the plugins that come with PostHawk use, at the versions tested on the PostHawk test PC: llama-cpp-python 0.3.36 (the graphics card build if it finds an NVIDIA card, otherwise the processor build), NVIDIA's runtime (with an NVIDIA card), kokoro-onnx, numpy, OpenCV, Pillow, SpoutGL, soundcard and faster-whisper. About 1.5 GB with an NVIDIA card, about 600 MB without.
 3. If you already have an `ai_python` folder, it never replaces, moves or deletes it: it lists what is there, installs only what is missing, and leaves every package that is there as it is. If that folder is built on another Python than 3.12, it changes nothing and says so.
 4. Runs each AI plugin's own check and says in plain words what works.

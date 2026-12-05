@@ -7,9 +7,9 @@ open, and logged in logs/network.log. The API key goes in a request header, neve
 ElevenLabs is asked for plain 16-bit sound at 24,000 samples a second ("pcm_24000"), so no FFmpeg is needed: the
 sound is written straight into a WAV file and measured for the mouth here.
 
-Playing works exactly like the Edge and Kokoro voices: Windows' own sound player, the sound handed to the
-Studio's mixer as it starts (share_sound), the "mouth" message for the avatar while it plays, and the next
-sentence made while the current one plays (prepare). cancel() silences it at once. One request at a time.
+Playing the file, moving the avatar's mouth, making the next sentence while this one plays, falling silent at
+once on cancel() and saying why a sentence was skipped are the same for every voice: posthawk/voice_base.py.
+This voice has no helper program, so its sentences are made on a thread of its own, one request at a time.
 
 When the funnel is closed (or ElevenLabs refuses, for example when the month's credits have run out) a sentence
 is skipped and the reason goes on the Log page once a minute, in plain words; nothing is retried behind your back.
@@ -17,52 +17,24 @@ is skipped and the reason goes on the Log page once a minute, in plain words; no
 import array
 import io
 import itertools
-import math
-import os
 import re
-import shutil
 import sys
-import tempfile
-import threading
 import time
 import wave
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as Waiting
-from pathlib import Path
 
+from posthawk import voice_sound
 from posthawk.funnel import Blocked
-from posthawk.plugins import PluginError, Voice
+from posthawk.plugins import PluginError
 from posthawk.textutil import for_speech
+from posthawk.voice_base import SpokenVoice
+from posthawk.voice_sound import FRAME_SECONDS
 from posthawk.web import JsonClient, WebError
 
 HOST = "api.elevenlabs.io"
 SERVICE = (HOST, 443)
 RATE = 24000                                    # "pcm_24000": 24,000 samples a second
-FRAME_SECONDS = 0.024                           # one mouth value per 24 milliseconds of sound
-QUIET_SECONDS = 60.0                            # the same problem goes on the Log page at most once a minute
 VOICE_ID = re.compile(r"[A-Za-z0-9]{10,40}")
-
-
-class WindowsPlayer:
-    """Plays a WAV file through Windows' default sound output (Python's own winsound)."""
-
-    def __init__(self):
-        import winsound
-        self.ws = winsound
-
-    def play(self, path):
-        self.ws.PlaySound(str(path), self.ws.SND_FILENAME | self.ws.SND_ASYNC | self.ws.SND_NODEFAULT)
-
-    def stop(self):
-        try:
-            self.ws.PlaySound(None, 0)
-        except RuntimeError:
-            pass
-
-
-def windows_player():
-    if os.name != "nt":
-        raise PluginError("This voice plays its sound through Windows, so it only works on Windows.")
-    return WindowsPlayer()
 
 
 # ---- the sound -----------------------------------------------------------------------------------
@@ -91,26 +63,9 @@ def louder(samples, volume):
     return array.array("h", (int(s * v) for s in samples))
 
 
-def loudness(samples, rate=RATE, frame=FRAME_SECONDS, span_db=22.0, floor_db=-52.0):
-    """How wide the mouth should be: one number (0 closed to 1 wide open) per `frame` seconds of sound
-    (the same measure as the Kokoro and Edge voices')."""
-    n = max(1, int(round(rate * frame)))
-    count = len(samples) // n
-    if count == 0:
-        return []
-    scale = 1.0 / (32768.0 * 32768.0 * n)
-    dbs = []
-    for i in range(count):
-        part = samples[i * n:(i + 1) * n]
-        dbs.append(10.0 * math.log10(sum(x * x for x in part) * scale + 1e-12))
-    voiced = sorted(d for d in dbs if d > floor_db)
-    if not voiced:
-        return [0.0] * count
-    k = (len(voiced) - 1) * 0.92
-    lo, hi = math.floor(k), math.ceil(k)
-    ref = voiced[lo] + (voiced[hi] - voiced[lo]) * (k - lo)
-    return [0.0 if d <= floor_db else round(min(max((d - (ref - span_db)) / span_db, 0.0), 1.0) ** 0.9, 3)
-            for d in dbs]
+def loudness(samples, rate=RATE):
+    """The mouth levels of 16-bit sound (the measure every voice shares, posthawk/voice_sound.py)."""
+    return voice_sound.loudness(samples, rate, full=32768.0)
 
 
 def plain_problem(e):
@@ -135,16 +90,11 @@ def plain_problem(e):
     return f"{words}. ElevenLabs said: {own}" if own else f"{words}."
 
 
-class Plugin(Voice):
+class Plugin(SpokenVoice):
     client = None
     maker = None
-    player = None
-    tmp = None
+    service = SERVICE
     tls = True                                  # the tests use a pretend ElevenLabs on this computer, unencrypted
-    make_player = staticmethod(windows_player)  # the tests swap in a silent stand-in
-    shares_sound = True
-    mouth_per_second = 30
-    tail_seconds = 0.12
 
     def start(self):
         s = self.settings
@@ -153,21 +103,16 @@ class Plugin(Voice):
             raise PluginError("Paste your ElevenLabs API key into this plugin's Settings (in ElevenLabs: your profile, "
                               "API Keys, Create).")
         self._voice_id()
-        self.hush = threading.Event()
-        self.hint = ""
-        self.last = ""                          # the sentence said before (for "Smooth between sentences")
-        self.made = {}                          # sentence -> its sound being made ahead
-        self.told = {}                          # problem -> when it last went on the Log page
+        self._begin()
         self.characters = 0
         self.numbers = itertools.count(1)
-        self.player = self.make_player()
-        self.tmp = Path(tempfile.mkdtemp(prefix="posthawk_voice_"))
+        self._workroom()
         self.client = JsonClient(self.connect, HOST, 443, tls=self.tls, timeout=30, headers={"xi-api-key": key})
         self.maker = ThreadPoolExecutor(1, thread_name_prefix="elevenlabs")
         self.status(f"ready: {self._voice_id()} ({s.get('model', '')})")
         self.log(f"The ElevenLabs voice is ready ({s.get('model', '')}). It speaks only while the funnel is open and "
                  "ElevenLabs is approved on the Internet page; each sentence uses your ElevenLabs credits.", "good")
-        why = self.can_reach(*SERVICE)
+        why = self._unreachable()
         if why:
             self._tell(f"For now it cannot speak: {why}.")
 
@@ -181,33 +126,15 @@ class Plugin(Voice):
                               "numbers, not the voice's name (in ElevenLabs: My Voices, the voice's menu, Copy voice ID).")
         return voice
 
-    # ---- speaking --------------------------------------------------------------------------
-    def prepare(self, text):
-        self.hint = text
+    # ---- making a sentence (the rest of speaking is posthawk/voice_base.py) ------------------
+    def _ready(self):
+        return self.maker is not None
 
-    def speak(self, text):
-        text = for_speech(text)
-        if not text or self.stopping or self.maker is None:
-            return
-        self.hush.clear()
-        job = self.made.pop(text, None)
-        self._drop_unused()
-        if job is None:
-            why = self.can_reach(*SERVICE)
-            if why:
-                self.status(f"silent: {why}")
-                return self._tell(f"A sentence was skipped: {why}.")
-            job = self._make(text, self.last)
-        done = self._wait(job)
-        if done is None:
-            return
-        if done.get("problem"):
-            words = text if len(text) <= 80 else text[:77] + "..."
-            self.status(f"silent: {done['problem'][:60]}")
-            return self._tell(f"A sentence was skipped: {done['problem']}", f'("{words}")')
-        self.last = text
+    def _on_problem(self, problem):
+        self.status(f"silent: {problem[:60]}")
+
+    def _on_spoken(self, text):
         self.status(f"ready: {self.settings.get('voice_id', '')} ({self.characters:,} characters this show)")
-        self._play(done, text)
 
     def _make(self, text, before=""):
         return self.maker.submit(self._fetch, text, before, for_speech(self.hint) if self.hint != text else "")
@@ -255,32 +182,19 @@ class Plugin(Voice):
         return {"wav": str(path), "seconds": len(samples) / RATE, "frame": FRAME_SECONDS,
                 "levels": loudness(samples)}
 
-    def _wait(self, job, timeout=60.0):
-        """The finished sentence, or None if it was cancelled (or took too long). Keeps the mouth shut meanwhile."""
+    def _collect(self, job, timeout=60.0):
+        """The finished sentence, or None if it was cancelled meanwhile. Keeps the mouth shut while waiting."""
         until = time.monotonic() + timeout
         while time.monotonic() < until:
-            if self._quiet():
+            if self._still_making():
                 self._forget(job)
                 return None
             try:
                 return job.result(timeout=0.1)
             except Waiting:
-                self.emit("mouth", {"level": 0.0})
+                pass
         self._forget(job)
         return {"problem": "ElevenLabs took more than a minute to answer."}
-
-    def _tell(self, words, which=""):
-        """A problem on the Log page, at most once a minute for the same reason (`which`, the sentence it was about,
-        is shown with it but does not count as another reason)."""
-        now = time.monotonic()
-        if now - self.told.get(words, -QUIET_SECONDS) >= QUIET_SECONDS:
-            self.told[words] = now
-            self.log(f"{words} {which}".strip(), "warn")
-
-    def _drop_unused(self):
-        made, self.made = self.made, {}
-        for job in made.values():
-            self._forget(job)
 
     def _forget(self, job):
         """A sentence that will not be played: its file goes as soon as it is made."""
@@ -289,58 +203,8 @@ class Plugin(Voice):
                 self._delete((f.result() or {}).get("wav"))
         job.add_done_callback(tidy)
 
-    def _play(self, done, text):
-        path, seconds = done.get("wav"), float(done.get("seconds", 0))
-        levels, frame = done.get("levels") or [], float(done.get("frame") or FRAME_SECONDS)
-        offset = float(self.settings.get("lip_sync_ms", 0)) / 1000.0
-        self.player.play(path)
-        self.share_sound(path)
-        began = time.monotonic()
-        upcoming, self.hint = for_speech(self.hint), ""
-        if upcoming and upcoming not in self.made and not self.can_reach(*SERVICE):
-            try:
-                self.made[upcoming] = self._make(upcoming, text)
-            except RuntimeError:                # stopping: the maker takes no more
-                pass
-        try:
-            while not self._quiet():
-                heard = time.monotonic() - began
-                if heard >= seconds + self.tail_seconds:
-                    break
-                k = int((heard + offset) / frame)
-                self.emit("mouth", {"level": levels[k] if 0 <= k < len(levels) else 0.0})
-                self.hush.wait(1.0 / self.mouth_per_second)
-            if self._quiet():
-                self.player.stop()
-                self.share_sound(stop=True)
-        finally:
-            self.emit("mouth", {"level": 0.0})
-            self._delete(path)
-
-    def _quiet(self):
-        return self.hush.is_set() or self.stopping
-
-    @staticmethod
-    def _delete(path):
-        if path:
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-
     # ---- stopping ----------------------------------------------------------------------------
-    def cancel(self):
-        hush = getattr(self, "hush", None)
-        if hush is not None:
-            hush.set()
-        if self.player is not None:
-            try:
-                self.player.stop()
-            except Exception:
-                pass
-
-    def stop(self):
-        self.cancel()
+    def _close(self):
         if self.client is not None:
             self.client.close(for_good=True)
         maker, self.maker = self.maker, None
@@ -349,8 +213,6 @@ class Plugin(Voice):
         if getattr(self, "characters", 0):
             self.log(f"ElevenLabs made {self.characters:,} characters of speech this time.")
             self.characters = 0
-        if self.tmp is not None:
-            shutil.rmtree(self.tmp, ignore_errors=True)
 
 
 def _between(value, low, high):

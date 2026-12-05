@@ -77,6 +77,7 @@ show, unloads every plugin and closes the internet funnel.
 |---|---|
 | `Start PostHawk.bat` | Double-click to open PostHawk (Windows). |
 | `Run the tests.bat` | Double-click to check that PostHawk works on this computer. |
+| `Run the tests in a loop.bat` | Runs the checks again and again until you press Ctrl+C, and keeps the report of every run that was not clean (`logs\test_loop`). For a fault that only shows now and then. |
 | `Make a desktop shortcut.bat` | Puts a "PostHawk" shortcut with PostHawk's icon on your desktop (Windows). |
 | `assets/` | PostHawk's icon (the ouroboros), for the window, the taskbar and the shortcut, and its intro (`intro.zip`: 120 pictures of the ouroboros turning in flames, which the window shows 24 a second). |
 | `Make release zip.bat` | Packs only what may be shared into a zip beside the PostHawk folder; makes none if a stream key or a personal folder path would go in. |
@@ -147,7 +148,7 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
 
 ## What has been checked and what has not
 
-**Checked:** 673 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
+**Checked:** 690 automatic checks pass in the build environment (Linux, Python 3.11, 3.12, 3.13 and 3.14). They cover:
 - the show rules, plugins, the funnel and its guard, starting up, the license check and the window logic (with each
   platform's stream and chat side by side on the Plugins page, and the Internet page in groups);
 - the WebSocket client, and the VTube Studio avatar (against a strict stand-in that follows VTube Studio's API documentation);
@@ -189,14 +190,14 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
   has settled and the encoder keeps a steady pace;
 - the stream's sound coming back by itself after the mixer lets go of it while the encoder is behind;
 - installing the AI Python: fresh, with and without an NVIDIA card, an existing one only completed, Python 3.12
-  downloaded and checked against python.org's MD5 sum (with stand-ins: the checks never go online);
+  downloaded and checked against python.org's SHA-256 sum (with stand-ins: the checks never go online);
 - the release zip: only what may be shared, and no zip when a stream key, a personal path or a Live2D file would go in;
 - where every file comes from: PROVENANCE.md has a line for every shared file and for no other, the only shared files
   that are not text are the icon and the intro, and no code file carries anyone else's copyright line or licence
   heading.
 
 **Seen working on Windows (Python 3.15):**
-- every automatic check, with the real window toolkit (2026-11-29): 609 ran and passed; the other 61 need numpy, OpenCV and Pillow, which only the AI Python has, or another operating system, and are skipped, not failed;
+- every automatic check, with the real window toolkit (2026-12-05): 627 ran and passed (and on 2026-12-04, 190 runs in a row over eleven hours, each the same, with the 625 there were then); the other 63 need numpy, OpenCV and Pillow, which only the AI Python has, or another operating system, and are skipped, not failed;
 - KaliburOfKuda 2D with PostHawk: her picture on a KaliburOfKuda layer over Spout2, opened with Open KaliburOfKuda, and the AI changing her mood by itself from what it said;
 - the window itself (black background, white text, dark title bar), and a rehearsal donation answered first;
 - the VTube Studio avatar with the real VTube Studio: it responded correctly to a chat message and a donation, and
@@ -250,6 +251,14 @@ The models and the AI Python are not included; docs/ASSEMBLY_GUIDE.md says where
   `set "PICK=-3"` line in both .bat files lets you choose another, for example `-3.12`.
 
 ## Where this is going
+
+**Version 1 (live now).** The AI streamer as it is published here: chat from YouTube, Twitch and Kick, a local
+AI brain, voices, the Studio, and an avatar through VTube Studio or KaliburOfKuda 2D.
+
+**Version 2 (being worked on).** A memory for the AI, so that it can remember who was in chat and what was
+said. This is what will make the AI streamer more solid, but it needs extensive testing before it is added,
+and it is not in this release. What is here already is only the way in for it: a plugin can hand the brain a
+note (`brain_note`, docs/PLUGIN_GUIDE.md). No memory plugin comes with PostHawk yet.
 
 These are the next plugins, from the project plan:
 - reading a popped-out chat with vision, for sites without a chat plugin.

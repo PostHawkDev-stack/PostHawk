@@ -22,12 +22,12 @@ import tkinter as tk
 import traceback
 from pathlib import Path
 
-from . import APP_NAME, VERSION, character, gpu, scenes
+from . import APP_NAME, character, gpu, scenes
 from .intro import PROBLEMS as INTRO_PROBLEMS, Intro
 from .events import CHAT, CREATOR, DONATION, GIFT_SUB, KIND_LABELS, KINDS, MONOLOGUE, RAID, SUB
 from .plugins import SLOTS, platform_name
 from .studio_page import StudioPage
-from .widgets import (Choice, Dot, Feed, Field, FitScroller, HawkButton, Preview, Scroller, Switch, TextBox, Theme,
+from .widgets import (COUNTS, Choice, Dot, Feed, Field, FitScroller, HawkButton, Preview, Scroller, Switch, TextBox, Theme,
                       hline, label, para)
 
 CUT_WORDS = {"swapped": "(swapped for something new: it was about to repeat itself)",
@@ -1453,6 +1453,7 @@ class Window:
         """Empty the letterbox. Runs on the main thread a few times a second."""
         if self._closing:
             return
+        COUNTS["rounds"] += 1
         try:
             for _ in range(300):
                 msg = self.box.get_nowait()

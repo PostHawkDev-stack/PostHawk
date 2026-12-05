@@ -4,6 +4,7 @@ They are drawn by PostHawk itself from the simplest parts of tkinter (the
 window toolkit that comes with Python), so they look the same on every
 computer and always follow the theme: black background, white text.
 """
+import collections
 import tkinter as tk
 import tkinter.font as tkfont
 
@@ -375,6 +376,24 @@ class Feed(tk.Frame):
         return self.box.get("1.0", "end-1c")
 
 
+# How often the window's own size-answering code has run, since PostHawk started. Read by run_tests.py when a
+# group of checks is stuck (2026-12-03: the window's group, inside the toolkit's update(), and nothing to say
+# whether the page was going round in circles). Counting costs nothing; nothing in PostHawk reads these.
+COUNTS = {"rounds": 0, "rewraps": 0, "fits": 0, "refits": 0, "held": 0}
+# The last size changes the window's own code answered, newest last: which piece of the window (its name inside
+# the toolkit, never its words), and the sizes it was told and held. Written down with the counts above when a
+# group of checks is stuck, so that a window going round in circles shows which pieces are passing it on.
+TRAIL = collections.deque(maxlen=48)
+
+
+def _noted(what, widget, event=None, **more):
+    try:
+        told = (f"told {event.width}x{event.height} at {event.x},{event.y}" if event is not None else "asked")
+        TRAIL.append(f"{what} {str(widget)[-46:]}: {told}" + "".join(f", {k} {v}" for k, v in more.items()))
+    except Exception:                               # writing a note must never get in the window's way
+        pass
+
+
 class Scroller(tk.Frame):
     """A page that scrolls up and down. Put things in `.body`."""
 
@@ -387,15 +406,41 @@ class Scroller(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.body = tk.Frame(self.canvas, bg=theme.bg)
         self._window = self.canvas.create_window(0, 0, window=self.body, anchor="nw")
+        self._sized = False             # has the window told this page a real width yet?
+        self._held = None               # the width the page is held at until it has
         self.body.bind("<Configure>", self._body_changed)
         self.canvas.bind("<Configure>", self._canvas_changed)
 
+    def _hold_width(self):
+        """Until the window has told this page how wide it is (a window that is not on the screen never does: the
+        checks' hidden one; or the moment before a page is first shown), hold the page at the width it asks for
+        now, once. A page left to take whatever width its contents ask for can go round in circles: its wrapped
+        paragraphs ask for a width that depends on how they were wrapped, and they are wrapped to the width they
+        get (2026-12-03: the Internet page, 802 and 832 pixels in turn, about 72 times a second, for as long
+        as it was looked at). A held width cannot answer back."""
+        if self._sized or self._held is not None:
+            return
+        wide = self.body.winfo_reqwidth()
+        if wide <= 1:
+            return                      # nothing in it has been measured yet: asked again at its next change
+        self._held = wide
+        COUNTS["held"] += 1
+        _noted("held at its own width", self.body, None, width=wide)
+        self.canvas.itemconfigure(self._window, width=wide)
+
     def _body_changed(self, event):
+        self._hold_width()
         box = self.canvas.bbox("all")
+        _noted("scroll area by body", self.body, event, box=box)
         if box:
             self.canvas.configure(scrollregion=box)
 
     def _canvas_changed(self, event):
+        _noted("scroll width by canvas", self.canvas, event)
+        if event.width <= 1:            # not a real width (a window that is not on the screen, or made tiny)
+            self._hold_width()
+            return
+        self._sized = True
         self.canvas.itemconfigure(self._window, width=event.width)
 
     def wheel(self, steps):
@@ -424,19 +469,27 @@ class FitScroller(Scroller):
 
     def _canvas_changed(self, event):
         self._size = (event.width, event.height)
-        self.fit()
+        if event.width > 1 and event.height > 1:
+            self._sized = True          # and it stays so: a window made tiny for a moment keeps its page as it was
+        self.fit(event, "canvas")
 
     def _body_changed(self, event):
-        self.fit()
+        self.fit(event, "body")
 
-    def fit(self):
+    def fit(self, event=None, who="tick"):
         """Size the page to the window, or to what its contents need if that is taller. Called when the window
         changes, and once a second (contents that grow do not always say so)."""
+        COUNTS["fits"] += 1
         width, height = self._size
         if width <= 1 or height <= 1:
+            self._hold_width()          # the window has not said how big it is: the page must not size itself
             return
-        tall = max(height, self.body.winfo_reqheight())
+        needs = self.body.winfo_reqheight()
+        tall = max(height, needs)
+        _noted("fit by " + who, self.body if who != "canvas" else self.canvas, event, window=f"{width}x{height}",
+               needs=needs, fitted=getattr(self, "_fitted", None))
         if getattr(self, "_fitted", None) != (width, tall):
+            COUNTS["refits"] += 1
             self._fitted = (width, tall)
             self.canvas.itemconfigure(self._window, width=width, height=tall)
             self.canvas.configure(scrollregion=(0, 0, width, tall))
@@ -569,7 +622,14 @@ def label(parent, theme, text, kind="normal", **kw):
 def para(parent, theme, text, kind="soft"):
     """Text that wraps to the width it is given. Always pack it with fill='x'."""
     lab = label(parent, theme, text, kind, wraplength=600)
-    lab.bind("<Configure>", lambda e: lab.configure(wraplength=max(e.width - 6, 120)))
+
+    def rewrap(e):
+        COUNTS["rewraps"] += 1
+        was, wanted = lab.cget("wraplength"), max(e.width - 6, 120)
+        _noted("rewrap", lab, e, wrap_was=was)
+        if str(was) != str(wanted):         # told of a move, or of the size it already has: nothing to redo
+            lab.configure(wraplength=wanted)
+    lab.bind("<Configure>", rewrap)
     return lab
 
 

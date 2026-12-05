@@ -342,6 +342,10 @@ class Misc:
     def winfo_height(self):
         return int(float(self._opts.get("height") or 100))
 
+    def winfo_reqwidth(self):
+        """The width its contents ask for (a test can set it with ._reqwidth)."""
+        return int(getattr(self, "_reqwidth", 0) or float(self._opts.get("width") or 200))
+
     def winfo_reqheight(self):
         """The height its contents ask for (a test can set it with ._reqheight)."""
         return int(getattr(self, "_reqheight", 0) or float(self._opts.get("height") or 100))

@@ -259,7 +259,7 @@ or whether a passage of code is like someone else's (section 10).
 
 On 2026-11-29, in the build environment:
 
-- **Every shared file** (172 with this page) was gone through.
+- **Every shared file** (172 with this page) was gone through. Two more were added on 2026-12-01 (step 88: `posthawk/voice_base.py` and `posthawk/voice_sound.py`, both made from the voice plugins' own lines), and one on 2026-12-03 (step 96: `Run the tests in a loop.bat`), so there are 175 now.
 - **Every text file was searched** for copyright lines and licence headings, for the names of licences, for
   phrases that say something was taken or adapted from elsewhere, and for every link. Found: the licence text
   in `LICENSE`; the names of other people's licences where the guides, `.gitignore` and two helper programs
@@ -319,6 +319,7 @@ On 2026-11-29, in the build environment:
 | `PROVENANCE.md` | This page. Written for PostHawk (step 86). |
 | `README.md` | Written for PostHawk (step 13), and kept up to date with every step since. |
 | `Run the tests.bat` | Written for PostHawk (step 13). It starts `run_tests.py`. |
+| `Run the tests in a loop.bat` | Written for PostHawk (step 96). It starts `run_tests.py --loop`: the checks again and again, for a fault that only shows now and then. |
 | `Start PostHawk.bat` | Written for PostHawk (step 12). It starts `start_posthawk.py`. |
 | `assets/intro.zip` | Artwork, AI-generated (step 37): the intro's 120 pictures and a small note saying how fast they are shown. Drawn by a program written for the purpose, from the owner's Grok picture (section 6). |
 | `assets/posthawk.ico` | Artwork, AI-generated (step 36): the icon in seven sizes, made from the owner's Grok picture (section 6). |
@@ -412,6 +413,8 @@ On 2026-11-29, in the build environment:
 | `posthawk/spam.py` | Written for PostHawk (step 46). Standard library only. Our own patterns, worked out from promotion messages in the owner's chat (section 5). |
 | `posthawk/studio_page.py` | Written for PostHawk (step 27). Standard library only. |
 | `posthawk/textutil.py` | Written for PostHawk (step 5). Standard library only. |
+| `posthawk/voice_base.py` | Written for PostHawk (step 88). Standard library only. What the four voice plugins had each for themselves (playing a sentence, the mouth, the next sentence made ahead), moved into one place; first written in steps 16, 54, 60 and 62. |
+| `posthawk/voice_sound.py` | Written for PostHawk (step 88). Standard library only. The mouth's measure and the 16-bit sound, moved here from the voices' helper programs (first written in step 16). |
 | `posthawk/wall.py` | Written for PostHawk (step 34). Standard library only. It asks Windows' own firewall through PowerShell. |
 | `posthawk/web.py` | Written for PostHawk (step 20). Standard library only. Our own small web client (HTTP/1.1), on top of the funnel. |
 | `posthawk/websocket.py` | Written for PostHawk (step 14). Standard library only. Our own WebSocket client, written from the standard (RFC 6455). |
@@ -455,7 +458,7 @@ On 2026-11-29, in the build environment:
 | `tests/test_guide.py` | Written for PostHawk's checks (step 13). It runs the examples in `docs/PLUGIN_GUIDE.md`. |
 | `tests/test_hearing.py` | Written for PostHawk's checks (step 31). |
 | `tests/test_helper.py` | Written for PostHawk's checks (step 16). |
-| `tests/test_install.py` | Written for PostHawk's checks (step 41). It holds python.org's own address and MD5 sum for Python's installer. |
+| `tests/test_install.py` | Written for PostHawk's checks (step 41). It holds python.org's own address for Python's installer. |
 | `tests/test_kalibur.py` | Written for PostHawk's checks (step 55), and written again in step 65. |
 | `tests/test_kick_chat.py` | Written for PostHawk's checks (step 24). |
 | `tests/test_kokoro_voice.py` | Written for PostHawk's checks (step 16). |
@@ -477,6 +480,6 @@ On 2026-11-29, in the build environment:
 | `tests/test_window.py` | Written for PostHawk's checks (step 9). |
 | `tests/test_youtube_chat.py` | Written for PostHawk's checks (step 20). |
 | `tools/bring_in_ai_files.py` | Written for PostHawk (step 16). Standard library only. |
-| `tools/install_ai_python.py` | Written for PostHawk (step 41). Standard library only. The versions it asks for are the ones on the test PC; the address and MD5 sum of Python's installer are python.org's own. |
+| `tools/install_ai_python.py` | Written for PostHawk (step 41). Standard library only. The versions it asks for are the ones on the test PC; the address and SHA-256 sum of Python's installer are python.org's own (the sum from the installer's parts list there, step 91). |
 | `tools/make_release_zip.py` | Written for PostHawk (step 42). Standard library only. |
 | `tools/outer_wall.py` | Written for PostHawk (step 34). Standard library only. It runs netsh, Windows' own tool for firewall rules. |

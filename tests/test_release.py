@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support.helpers import ROOT            # noqa: E402
+from support.helpers import ROOT, private_folders  # noqa: E402
 
 from posthawk.plugins import read_manifest  # noqa: E402
 
@@ -26,6 +26,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 from make_release_zip import release_files  # noqa: E402  (the release zip uses the very same rules)
 
 
+# The plugin folders that ship: not one .gitignore keeps out (a private plugin of the owner's own).
+SHIPPED_PLUGINS = sorted(p for p in (ROOT / "plugins").iterdir() if p.is_dir() and not p.name.startswith("_")
+                         and p.name.lower() not in private_folders())
 PLUGIN_HELPERS = {p.stem for p in (ROOT / "plugins").glob("*/*.py")}    # a plugin's own helper files
 TOOLS = {p.stem for p in (ROOT / "tools").glob("*.py")}
 PERSONAL_PATH = re.compile(r"(?i)c:[\\/]+users[\\/]+(?![\\/]|you\b|<)")     # C:\Users\<someone>, but not C:\Users\You
@@ -72,7 +75,7 @@ class OwnCodeOnly(unittest.TestCase):
         """A plugin runs inside PostHawk's own Python, so it uses nothing but the standard library.
         Only its helper program (a *_worker.py file, run in the AI Python) may use the outside packages it
         lists under "helper_packages" in plugin.json; those are never shipped (see the next test)."""
-        for folder in sorted(p for p in (ROOT / "plugins").iterdir() if p.is_dir() and not p.name.startswith("_")):
+        for folder in SHIPPED_PLUGINS:
             own = {f.stem for f in folder.glob("*.py")}
             outside = set(read_manifest(folder).helper_packages)
             workers = sorted(folder.glob("*_worker.py"))
@@ -82,7 +85,7 @@ class OwnCodeOnly(unittest.TestCase):
 
     def test_every_outside_package_is_in_the_assembly_guide(self):
         guide = (ROOT / "docs" / "ASSEMBLY_GUIDE.md").read_text(encoding="utf-8")
-        listed = [n for p in sorted((ROOT / "plugins").iterdir()) if p.is_dir() for n in read_manifest(p).helper_packages]
+        listed = [n for p in SHIPPED_PLUGINS for n in read_manifest(p).helper_packages]
         self.assertEqual(sorted(set(listed)), ["PIL", "SpoutGL", "cv2", "edge_tts", "faster_whisper", "kokoro_onnx", "llama_cpp", "numpy",
                                               "piper", "soundcard"])
         for name in listed:
@@ -92,7 +95,8 @@ class OwnCodeOnly(unittest.TestCase):
         self.check(sorted((ROOT / "tools").glob("*.py")), {"posthawk"})
 
     def test_the_tests_need_nothing_extra(self):
-        self.check(sorted((ROOT / "tests").rglob("*.py")), {"posthawk", "support"} | PLUGIN_HELPERS | TOOLS)
+        self.check(sorted((ROOT / "tests").rglob("*.py")),
+                   {"posthawk", "support", "run_tests"} | PLUGIN_HELPERS | TOOLS)     # run_tests: PostHawk's own runner
 
 
 class LicenseAndPrivacy(unittest.TestCase):
@@ -266,6 +270,7 @@ class Guides(unittest.TestCase):
 
     def test_the_double_click_files_for_windows(self):
         for name, target in (("Start PostHawk.bat", b"start_posthawk.py"), ("Run the tests.bat", b"run_tests.py"),
+                             ("Run the tests in a loop.bat", b"run_tests.py\" --loop"),
                              ("Bring in AI files.bat", b"tools\\bring_in_ai_files.py"),
                              ("Make a desktop shortcut.bat", b"assets\\posthawk.ico"),
                              ("Install AI Python.bat", b"tools\\install_ai_python.py"),

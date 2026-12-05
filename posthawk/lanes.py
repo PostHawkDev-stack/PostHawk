@@ -165,9 +165,6 @@ class Inbox:
                 del self.answered[who]
         return event
 
-    def has_priority(self):
-        return bool(self.priority)
-
     def clear_chat(self):
         self.chat.clear()
         self.creator.clear()

@@ -24,6 +24,7 @@ every detail; the step numbers given here (like "step 18") point into it.
 14. [Still open](#14-still-open)
 15. [What PostHawk does not do](#15-what-posthawk-does-not-do)
 16. [What we would tell the next builder](#16-what-we-would-tell-the-next-builder)
+17. [Known debts in the code](#17-known-debts-in-the-code-2026-12-01)
 
 ## Where these notes come from
 
@@ -732,9 +733,15 @@ shape are enough, and PostHawk now reports exactly those.
   Together: if the first connection of a session falls into that moment, every later connection to a named
   address fails until PostHawk is started again, chat and stream alike.
 - **Fix:** the funnel looks the encoding up once when PostHawk starts, before any plugin thread exists.
-- **What stays:** the loader still edits the search path while other threads run. Some other first-time import
-  in a plugin's thread can still fail once in a great while. Unlike the encoding, that is tried again at the
-  plugin's next turn.
+- **What stayed, until step 97:** the loader still edited the search path while other threads ran. This page
+  said a first-time import in a plugin's thread could "still fail once in a great while" and would be tried
+  again. **Both halves of that were too mild.** On 2026-12-03/04 the checks were run 82 times in a row on the
+  test PC, and in 3 of them the VTube Studio plugin could not start: `No module named 'vtube_studio_api'`,
+  its own file beside it. A plugin that cannot start is not tried again: it stays in error until the show is
+  started anew. So about one show start in thirty could have left a plugin out. It was never seen in the
+  test PC's own logs of real use.
+- **Mended in step 97:** the loader no longer touches the search path at all. PostHawk answers Python's
+  question "where is this module?" itself for the files beside a plugin (`_Beside` in `posthawk/plugins.py`).
 - **How sure:** both halves are shown. That they are what happened in that one run fits, and cannot be played
   back. The fix is checked here only: a check that fails on the funnel as it was (it passes on the test PC
   too). The fault itself has never been seen on the test PC.
@@ -899,7 +906,7 @@ Found by making a release zip, unzipping it into a new folder, and following INS
 | The extra arms on the avatar (section 8) | Not known. Not from PostHawk. |
 | The Edge voice's empty sentences (section 9) | Not known. Accepted as a quirk of that service. |
 | Why the window's checks got stuck (section 11) | The fix works. Two clean runs are not proof of the cause. |
-| The plugin loader editing the module search path while other threads run (section 11) | The one lasting harm is fixed, checked here only. A first-time import in a plugin's thread can still fail once in a great while, and is then tried again. |
+| The plugin loader editing the module search path while other threads run (section 11) | Mended in step 97: it no longer does. Checked by loading twelve plugins at once, four times over; then 190 runs of every check in a row on the test PC with no failure (step 98), where 3 of the 82 runs before had failed on it. Real show starts in number have still not been counted. |
 | The sound coming back after the encoder falls behind (section 4) | Checked here only. |
 | Reconnect, and waiting for the funnel (section 5) | Checked here only. |
 | The clock going on after a skip (section 6) | Checked here only; no slow moment has been looked for since. |
@@ -961,3 +968,25 @@ Said plainly, so nobody finds out on stream.
 10. **Look at what is about to be shared, every time** (section 12).
 11. **A check that fails once and passes the second time is still telling you something.** The last fault on
     this page was found that way (section 11).
+
+## 17. Known debts in the code (2026-12-01)
+
+A scan of the whole program for tangled, made-up and slow code (step 88 of `docs/BUILD_LOG.md`) found no made-up
+code, mended what was small, and left these as they are. They work and their checks pass. They are written
+down so that nobody is surprised by them.
+
+1. **The main window is one very large class.** `posthawk/window.py`, the class `Window`: 1,441 lines, 79
+   methods, 76 values of its own. It builds nearly every page (Show, Character, Plugins, Internet, Settings, Log,
+   Help). Only the Studio page has a file of its own (`posthawk/studio_page.py`). It is the file that is hardest
+   to change safely. The way out is the one the Studio page took: one page at a time into its own file, each
+   move checked by `tests/test_window.py`. Not done, because nothing a user sees would change.
+2. **Three long functions with many branches:** going live (`_go_live` in `plugins/studio/plugin.py`), the
+   encoder's loop (`run` in `plugins/studio/encoder_worker.py`) and reading a plugin's manifest (`read_manifest`
+   in `posthawk/plugins.py`). Each reads from top to bottom, but each is long.
+3. **`posthawk/helper.py` and `posthawk/wall.py` import each other** (one of the two inside a function).
+4. ~~The plugin loader changes Python's search path while other threads run~~ **Mended in step 97** (section
+   11): it was seen to keep a plugin from starting, so it stopped being a debt and became a fault.
+5. **Kick's and Twitch's chat plugins share about 130 lines** (hanging up, the messages already seen, saying
+   what happened). The voices' shared lines were moved into one place in step 88; these were not.
+6. **Three small functions are used only by the checks:** `is_paused`, `rescale` and the listener's `reset`.
+

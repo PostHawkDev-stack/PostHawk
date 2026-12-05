@@ -13,7 +13,6 @@ A quick health check, by hand (shows whether piper-tts loads):
 """
 import array
 import itertools
-import math
 import sys
 import wave
 from pathlib import Path
@@ -23,8 +22,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from posthawk import helper                     # noqa: E402
+from posthawk import voice_sound                # noqa: E402
+from posthawk.voice_sound import FRAME_SECONDS  # noqa: E402
 
-FRAME_SECONDS = 0.024                           # one mouth value per 24 milliseconds of sound
 WARM_UP = "Hello."                              # said silently while loading: the first sentence is the slowest
 NOISE, NOISE_W = 0.667, 0.8                     # Piper's own amounts, for a voice whose settings do not say
 # Some languages need one of Piper's extras (its setup.py): the package missing -> the extra to install.
@@ -43,23 +43,9 @@ def missing_extra(e):
             "(docs/ASSEMBLY_GUIDE.md, \"The Piper voice\").")
 
 
-def loudness(samples, rate, frame=FRAME_SECONDS, span_db=22.0, floor_db=-52.0):
-    """How wide the mouth should be: one number (0 closed to 1 wide open) per `frame` seconds of 16-bit sound
-    (the same measure as the Kokoro voice's)."""
-    n = max(1, int(round(rate * frame)))
-    count = len(samples) // n
-    if count == 0:
-        return []
-    scale = 1.0 / (32768.0 * 32768.0 * n)
-    dbs = [10.0 * math.log10(sum(x * x for x in samples[i * n:(i + 1) * n]) * scale + 1e-12) for i in range(count)]
-    voiced = sorted(d for d in dbs if d > floor_db)
-    if not voiced:
-        return [0.0] * count
-    k = (len(voiced) - 1) * 0.92
-    lo, hi = math.floor(k), math.ceil(k)
-    ref = voiced[lo] + (voiced[hi] - voiced[lo]) * (k - lo)
-    return [0.0 if d <= floor_db else round(min(max((d - (ref - span_db)) / span_db, 0.0), 1.0) ** 0.9, 3)
-            for d in dbs]
+def loudness(samples, rate):
+    """The mouth levels of 16-bit sound (the measure every voice shares, posthawk/voice_sound.py)."""
+    return voice_sound.loudness(samples, rate, full=32768.0)
 
 
 def speaker_id(wanted, names, count):

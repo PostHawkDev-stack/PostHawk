@@ -47,6 +47,7 @@ from .textutil import actions_in, is_cue, is_lead_in, reading_seconds, unlabelle
 
 OFF, STARTING, LIVE, PAUSED = "off", "starting", "live", "paused"
 VISION_KEEP = 600                            # screen notes older than this (seconds) are not shown to the brain
+MEMORY_PLUGINS = 4                           # plugins that may give the brain memory notes at once
 SCREEN_FRESH = 90                            # a screen note newer than this can still be reacted to
 HISTORY_KEEP = 200                           # exchanges remembered (the brain is shown some of them)
 OWN_KEEP = 3                                 # of its own talks, only this many recent ones are in its memory
@@ -131,6 +132,7 @@ class Director:
         self._shape = 0                      # which kind of thing a second try asks for next (context.RETRY_SHAPES)
         self._dry = 0                        # own talks in a row that came to nothing (all held back as repeats)
         self.vision = collections.deque(maxlen=4)  # (when, note) from vision plugins
+        self.memory = {}                     # plugin id -> its memory notes for the brain (Plugin.brain_note)
         self.screen_done = 0.0               # when the newest screen note it already reacted to arrived
         self.last_own = ""                   # what its last own turn was about: "topic" or "screen"
         self._turn_ids = 0
@@ -152,6 +154,12 @@ class Director:
             text = clean_line((data or {}).get("text", ""), 300)
             if text:
                 self.vision.append((now, text))
+        elif topic == "brain.note":
+            who = str((data or {}).get("plugin", ""))
+            text = context.clean_notes((data or {}).get("text", ""))
+            self.memory.pop(who, None)
+            if who and text and len(self.memory) < MEMORY_PLUGINS:
+                self.memory[who] = text
         elif topic == "control":
             data = data or {}
             self._control(data.get("action"), now, int(data.get("gen", 0) or 0))
@@ -341,7 +349,8 @@ class Director:
                                 avoid=str((event.data or {}).get("avoid", "")) if event.kind == MONOLOGUE else "",
                                 focus=focus, worn=worn, openings=self._openings() if on_topic else [],
                                 shape=str((event.data or {}).get("shape", "")) if on_topic else "",
-                                cues=bool(self.settings.get("show.avatar_cues", False)))
+                                cues=bool(self.settings.get("show.avatar_cues", False)),
+                                memory=[self.memory[k] for k in sorted(self.memory)])
             copy = dataclasses.replace(event, data=dict(event.data))
             self.bus.publish("brain.ask", {"turn": t.id, "event": copy, "context": ctx})
         else:

@@ -68,14 +68,6 @@ DEFAULTS = {
     "plugins": {},                       # plugin id -> {"enabled": bool, "values": {...}}
 }
 
-DEFAULT_PERSONA = """\
-# Persona notes (placeholder). Lines starting with # are ignored.
-# Describe your streamer here: name, personality, how they talk, what they never say.
-# The brain plugin receives this text with every message.
-You are the host of a live "just chatting" stream. Be friendly, natural and brief.
-Answer in one to three short spoken sentences. Never read out links or personal details.
-"""
-
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -279,16 +271,3 @@ class Secrets:
                 _write_json(self.path, self._data)
             except OSError as e:
                 self.notices.append(f"Could not save a private value: {e}")
-
-
-def load_persona(paths):
-    """The character notes, without the # comment lines. Makes the placeholder file on first run."""
-    path = paths.data / "persona.txt"
-    try:
-        if not path.is_file():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(DEFAULT_PERSONA, encoding="utf-8")
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        lines = DEFAULT_PERSONA.splitlines()
-    return "\n".join(l for l in lines if not l.lstrip().startswith("#")).strip()[:4000]

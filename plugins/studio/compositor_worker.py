@@ -86,10 +86,11 @@ def blend(canvas, patch, x, y):
     if patch.opaque:
         dst[:] = src[:, :, :3]
         return
-    keep = cv2.cvtColor(np.ascontiguousarray(255 - src[:, :, 3]), cv2.COLOR_GRAY2BGR)
+    src = np.ascontiguousarray(src)             # no copy when the whole patch is on the picture (the usual case)
+    keep = cv2.cvtColor(cv2.bitwise_not(cv2.extractChannel(src, 3)), cv2.COLOR_GRAY2BGR)
     kept = cv2.multiply(np.ascontiguousarray(dst), keep, scale=1 / 255)
-    dst[:] = cv2.add(kept, np.ascontiguousarray(src[:, :, :3]))     # capped: a picture that is not quite
-                                                                     # premultiplied cannot wrap around
+    cv2.add(kept, cv2.cvtColor(src, cv2.COLOR_BGRA2BGR), dst=kept)  # capped: a picture that is not quite
+    dst[:] = kept                                                   # premultiplied cannot wrap around
 
 
 _fonts = {}
@@ -368,8 +369,8 @@ class TalkingPicture:
         return fade(out, self.opacity), top
 
 
-def vtube_pixels(frame, layer):
-    """VTube Studio's picture (premultiplied BGRA), cropped as the layer says and fitted to its size."""
+def vtube_view(frame, layer):
+    """VTube Studio's picture (premultiplied BGRA), cropped as the layer says; and how to fit it to the layer."""
     fh, fw = frame.shape[:2]
     left = min(int(layer.get("crop_left", 0)), fw - 1)
     top = min(int(layer.get("crop_top", 0)), fh - 1)
@@ -377,11 +378,46 @@ def vtube_pixels(frame, layer):
     bottom = max(top + 1, fh - int(layer.get("crop_bottom", 0)))
     view = frame[top:bottom, left:right]
     w, h = int(layer["w"]), int(layer["h"])
-    if view.shape[1] != w or view.shape[0] != h:
-        much_smaller = w < view.shape[1] / 2 or h < view.shape[0] / 2        # AREA is slow but needed then
-        view = cv2.resize(np.ascontiguousarray(view), (w, h),
-                          interpolation=cv2.INTER_AREA if much_smaller else cv2.INTER_LINEAR)
-    return view
+    much_smaller = w < view.shape[1] / 2 or h < view.shape[0] / 2            # AREA is slow but needed then
+    return view, cv2.INTER_AREA if much_smaller else cv2.INTER_LINEAR
+
+
+def fitted_visible(frame, w, h, how):
+    """The same as visible_part(the picture resized to w x h), but only the part that holds something is resized.
+    An avatar's picture is mostly empty around it (VTube Studio and KaliburOfKuda send a whole window), so most
+    of a full resize is spent on nothing.
+
+    The part is cut along lines where the big picture's and the small picture's pixels meet exactly (every
+    fw/gcd(fw, w) columns, and the same for rows), with a spare step of empty pixels on each side. Each pixel
+    of the result is then worked out from exactly the same pixels as in a full resize, so the avatar does
+    not shimmer as it moves. A picture that is mostly filled, or whose sizes share no such lines, is resized
+    whole as before."""
+    fh, fw = frame.shape[:2]
+    if (fw, fh) == (w, h):
+        return visible_part(frame)
+    frame = np.ascontiguousarray(frame)
+    x, y, bw, bh = cv2.boundingRect(cv2.extractChannel(frame, 3))
+    if bw == 0 or bh == 0:
+        return None
+    gx, gy = math.gcd(fw, w), math.gcd(fh, h)
+    sx, sy = fw // gx, fh // gy                 # this many columns (rows) of the big picture...
+    tx, ty = w // gx, h // gy                   # ...are this many of the small one
+    x0, x1 = max(0, (x // sx - 1) * sx), min(fw, (-(-(x + bw) // sx) + 1) * sx)
+    y0, y1 = max(0, (y // sy - 1) * sy), min(fh, (-(-(y + bh) // sy) + 1) * sy)
+    if (x1 - x0) * (y1 - y0) > 0.7 * fw * fh:
+        return visible_part(cv2.resize(frame, (w, h), interpolation=how))
+    small = cv2.resize(np.ascontiguousarray(frame[y0:y1, x0:x1]), ((x1 - x0) // sx * tx, (y1 - y0) // sy * ty),
+                       interpolation=how)
+    part = visible_part(small)
+    if part is None:
+        return None
+    pixels, px, py = part
+    return pixels, px + x0 // sx * tx, py + y0 // sy * ty
+
+
+def is_solid(pixels):
+    """True when no pixel of the picture is see-through at all."""
+    return cv2.minMaxLoc(cv2.extractChannel(np.ascontiguousarray(pixels), 3))[0] >= 255
 
 
 def visible_part(pixels):
@@ -503,6 +539,8 @@ class Compositor:
                 return None
             if frame.shape[0] != h or frame.shape[1] != w:          # resized a moment ago: its new capture is starting
                 frame = cv2.resize(np.ascontiguousarray(frame), (w, h), interpolation=cv2.INTER_LINEAR)
+            if opacity >= 1 and is_solid(frame):                    # a screen or a game: nothing shows through,
+                return Patch(frame, opaque=True)                    # so it is copied, not mixed
             part = visible_part(frame)
             if part is None:
                 return None
@@ -512,7 +550,8 @@ class Compositor:
             frame = vtube(layer.get("sender", "")) if vtube is not None else None
             if frame is None:
                 return None
-            part = visible_part(vtube_pixels(frame, layer))
+            view, how = vtube_view(frame, layer)
+            part = fitted_visible(view, w, h, how)
             if part is None:
                 return None
             pixels, dx, dy = part
@@ -590,10 +629,7 @@ class Compositor:
         fh, fw = frame.shape[:2]
         scale = min(w / fw, h / fh)
         size = (max(1, round(fw * scale)), max(1, round(fh * scale)))
-        if size != (fw, fh):
-            frame = cv2.resize(np.ascontiguousarray(frame), size,
-                               interpolation=cv2.INTER_AREA if scale < 0.5 else cv2.INTER_LINEAR)
-        part = visible_part(frame)
+        part = fitted_visible(frame, size[0], size[1], cv2.INTER_AREA if scale < 0.5 else cv2.INTER_LINEAR)
         if part is None:
             return None
         pixels, dx, dy = part

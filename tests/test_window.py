@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from support.helpers import ROOT, WallUp, no_real_wall    # noqa: E402
+from support.helpers import ROOT, WallUp, no_real_wall, shipped    # noqa: E402
 
 
 def choose_toolkit():
@@ -433,7 +433,7 @@ class WindowTests(unittest.TestCase):
         started = []
         self.win.spawn = lambda cmd, **kw: started.append((cmd, kw))
         self.win.kalibur_connect = lambda: socket.create_connection(("127.0.0.1", 9), timeout=0.2)   # nobody there
-        folder = Path(tempfile.mkdtemp()) / "KaliburOfKudAv3"
+        folder = Path(tempfile.mkdtemp()) / "KaliburOfKuda2d"
         folder.mkdir()
         (folder / "start_kalibur.py").write_text("# stand-in\n", encoding="utf-8")
         s.add_layer("kalibur")
@@ -703,7 +703,7 @@ class WindowTests(unittest.TestCase):
     def test_plugins_page_switches_and_settings(self):
         w = self.win
         w.show_page("plugins")
-        self.assertEqual(sorted(w.plugin_rows), ["creator_mic", "edge_voice", "elevenlabs_voice", "kick_chat", "kokoro_voice", "llama_brain", "piper_voice", "placeholder_brain",
+        self.assertEqual(shipped(w.plugin_rows), ["creator_mic", "edge_voice", "elevenlabs_voice", "kick_chat", "kokoro_voice", "llama_brain", "piper_voice", "placeholder_brain",
                                                  "practice_chat", "screen_vision", "studio", "twitch_chat", "vtube_studio",
                                                  "windows_voice",
                                                  "word_filter", "youtube_chat"])
@@ -780,6 +780,58 @@ class WindowTests(unittest.TestCase):
         own = w.plugin_rows["studio"]["fields"]
         self.assertIn("encoder", own)
         self.assertEqual([k for k in own if k.split("_")[0] in ("kick", "twitch", "youtube")], [])
+
+    def test_a_page_the_window_has_not_sized_is_held_at_one_width(self):
+        """2026-12-03: this group got stuck in 4 runs of 30 on the test PC. The checks' window is never put on the
+        screen, so a page was never told its width and took whatever its paragraphs asked for; they asked for
+        a width that depended on how they were wrapped, and were wrapped to the width they got: 802 and 832
+        pixels in turn, for as long as anyone looked."""
+        from posthawk.widgets import COUNTS, FitScroller, Scroller
+        w = self.win
+
+        def told(width, height):
+            return type("E", (), {"width": width, "height": height, "x": 0, "y": 0})()
+
+        def wide(page):
+            return int(float(page.canvas.itemcget(page._window, "width") or 0))
+        for kind in (FitScroller, Scroller):
+            page = kind(w.root, w.theme)
+            page.body.winfo_reqwidth = lambda: 834
+            page.body.winfo_reqheight = lambda: 300
+            held = COUNTS["held"]
+            page._body_changed(told(834, 300))                  # its contents were laid out: no window size yet
+            self.assertEqual((wide(page), COUNTS["held"] - held), (834, 1), kind.__name__)
+            page.body.winfo_reqwidth = lambda: 864              # they ask for another width now: it is not given
+            page._body_changed(told(834, 320))
+            page._canvas_changed(told(1, 1))
+            if kind is FitScroller:
+                page.fit()
+            self.assertEqual((wide(page), COUNTS["held"] - held), (834, 1), "held once, and it stays")
+            page._canvas_changed(told(700, 500))                # the window says how big it is: that is used
+            self.assertEqual(wide(page), 700)
+            page._canvas_changed(told(1, 1))                    # made tiny for a moment (minimised): left as it was
+            page._body_changed(told(700, 500))
+            self.assertEqual((wide(page), COUNTS["held"] - held), (700, 1))
+            page.destroy()
+
+    def test_every_page_comes_to_rest(self):
+        """Each page is shown and left alone: after a moment the window's own size-answering code must have
+        nothing more to do. A page going round in circles answers thousands of size changes a second (and with
+        the real window toolkit this check then never finishes, and the report says where)."""
+        from posthawk.widgets import COUNTS
+        w = self.win
+        for key in w.pages:
+            w.show_page(key)
+            self.pump()
+            self.pump()
+            before = COUNTS["rewraps"] + COUNTS["fits"]
+            self.pump()
+            self.assertLess(COUNTS["rewraps"] + COUNTS["fits"] - before, 60, f"the {key} page is still shifting")
+        for key, page in w.fits.items():
+            w.show_page(key)
+            self.pump()
+            width = int(float(page.canvas.itemcget(page._window, "width") or 0))
+            self.assertGreater(width, 1, f"the {key} page has a width of its own, not whatever its contents ask")
 
     def test_every_page_scrolls_when_the_window_is_too_short(self):
         w = self.win

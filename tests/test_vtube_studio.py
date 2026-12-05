@@ -105,7 +105,15 @@ class WithVTS(unittest.TestCase):
         app.watch = app.bus.mailbox("test", ["log"])
         app.start()
         app.start_show()
-        self.assertTrue(wait_for(lambda: app.plugins.hosts["vtube_studio"].state == "ready", 8))
+        host = app.plugins.hosts["vtube_studio"]
+        if not wait_for(lambda: host.state == "ready", 8):      # say what it was doing: "False is not true" (seen
+            started = time.time()                               # once, 2026-12-03) tells nobody anything
+            later = wait_for(lambda: host.state == "ready", 30)
+            self.fail(f"The VTube Studio plugin was not ready 8 seconds after the show started. It was "
+                      f"\"{host.state}\" saying \"{host.message}\". "
+                      + (f"It became ready {time.time() - started:.1f} seconds later." if later else
+                         f"It was still \"{host.state}\" (\"{host.message}\") 30 seconds after that.")
+                      + " The log: " + " | ".join(self.logs()[-12:]))
         return app
 
     def host(self):

@@ -19,7 +19,7 @@ from collections import deque
 
 import numpy as np
 
-from posthawk import desktop, screencap
+from posthawk import desktop, screencap          # desktop: used by studio_worker.py, as capture_worker.desktop
 from posthawk.screencap import NO_WINDOW, gdigrab_input, gfxcapture_input, has_gfxcapture   # noqa: F401
 
 IDLE_STOP = 8.0                     # seconds without being drawn before a capture is stopped

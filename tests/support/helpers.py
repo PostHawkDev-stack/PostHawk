@@ -14,6 +14,20 @@ from posthawk.events import make_event          # noqa: E402
 from posthawk.settings import Settings          # noqa: E402
 
 
+def private_folders(root=ROOT):
+    """The folder names root/.gitignore keeps out of anything shared, in small letters (as Windows compares
+    them): "models", "data", and any plugin of the owner's own that is named there."""
+    lines = [line.strip() for line in (Path(root) / ".gitignore").read_text(encoding="utf-8").splitlines()]
+    return {line.rstrip("/").lower() for line in lines if line.endswith("/") and not line.startswith("#")}
+
+
+def shipped(names, root=ROOT):
+    """Of these plugin folders, the ones that ship with PostHawk: every one except those .gitignore keeps out.
+    So a private plugin on the owner's PC does not fail the checks that list the shipped plugins."""
+    private = private_folders(root)
+    return sorted(n for n in names if n.lower() not in private)
+
+
 class Clock:
     """A clock the test moves by hand, so nothing depends on real time."""
 

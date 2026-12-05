@@ -222,7 +222,7 @@ class Launch(unittest.TestCase):
         self.posthawk = self.top / "PostHawk"
         self.posthawk.mkdir()
 
-    def kalibur(self, name="KaliburOfKudAv3"):
+    def kalibur(self, name="KaliburOfKuda"):
         folder = self.top / name
         folder.mkdir()
         (folder / "start_kalibur.py").write_text("# stand-in\n", encoding="utf-8")
@@ -234,6 +234,11 @@ class Launch(unittest.TestCase):
         words, found = kalibur_launch.open_kalibur("", self.posthawk, connect=nobody, python="py",
                                                    spawn=lambda cmd, **kw: started.append((cmd, kw)))
         self.assertEqual((words, found, started), ("", None, []), "not there: the page asks where it is")
+        self.kalibur("KaliburOfKudAv3")                 # a closed, older KaliburOfKuda beside it is never started
+        self.assertEqual(kalibur_launch.open_kalibur("", self.posthawk, connect=nobody, python="py",
+                                                     spawn=lambda cmd, **kw: started.append((cmd, kw))),
+                         ("", None))
+        self.assertEqual(started, [])
         folder = self.kalibur()
         words, found = kalibur_launch.open_kalibur("", self.posthawk, connect=nobody, python="py",
                                                    spawn=lambda cmd, **kw: started.append((cmd, kw)))

@@ -6,7 +6,6 @@ It never uses the internet: PostHawk's guard is on, and the model is read from a
 A quick health check, by hand (shows whether llama-cpp-python loads and can use a graphics card):
     ai_python\\Scripts\\python.exe plugins\\llama_brain\\llama_worker.py --check
 """
-import os
 import sys
 import time
 from pathlib import Path

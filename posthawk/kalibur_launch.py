@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # folder names looked for beside PostHawk's, the newest first (KaliburOfKuda2d is KaliburOfKuda 2D, with KaliburForge)
-NAMES = ("KaliburOfKuda2d", "KaliburOfKuda2D", "KaliburOfKuda", "KaliburOfKudAv3", "KaliburOfKudA")
+NAMES = ("KaliburOfKuda2d", "KaliburOfKuda2D", "KaliburOfKuda")     # not the closed ones (KaliburOfKudAv3...)
 STARTER = "start_kalibur.py"
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0                 # CREATE_NO_WINDOW: no console flashing up
 

@@ -428,6 +428,38 @@ class Repeats(unittest.TestCase):
         self.assertTrue(said.repeat_of("Crows can remember human faces for years."))
 
 
+class VoiceSound(unittest.TestCase):
+    """posthawk/voice_sound.py: the sums every voice shares (step 88)."""
+
+    def test_the_mouth_is_measured_the_same_for_floats_and_16_bit_sound(self):
+        import array
+        import math
+        from posthawk import voice_sound
+        rate = 24000
+        floats = [0.0] * 2400 + [0.5 * math.sin(2 * math.pi * 200 * i / rate) for i in range(4800)] + [0.0] * 2400
+        ints = array.array("h", (int(x * 32768) for x in floats))
+        a = voice_sound.loudness(floats, rate)
+        b = voice_sound.loudness(ints, rate, full=32768.0)
+        self.assertEqual(len(a), len(floats) // 576)
+        self.assertEqual((a[0], a[-1]), (0.0, 0.0), "silence: the mouth is shut")
+        self.assertGreater(max(a), 0.9)
+        self.assertTrue(all(abs(x - y) <= 0.002 for x, y in zip(a, b)), "the same mouth from either kind of sound")
+        self.assertEqual(voice_sound.loudness([], rate), [])
+        pcm = array.array("h")
+        pcm.frombytes(voice_sound.pcm16([0.0, 1.0, -1.0, 2.0, 0.5], 1.0))
+        self.assertEqual(pcm.tolist(), [0, 32767, -32767, 32767, 16383], "clipped, never wrapped")
+        self.assertFalse(any(voice_sound.pcm16([0.3, -0.9], 0.0)), "volume 0 is silent")
+
+    def test_every_voice_with_a_file_to_play_is_built_on_the_one_base(self):
+        from support.plugin_bench import load_plugin
+        from posthawk.voice_base import SpokenVoice
+        for name in ("kokoro_voice", "piper_voice", "edge_voice", "elevenlabs_voice"):
+            _, plugin = load_plugin(name, Path(tempfile.mkdtemp()))
+            self.assertIsInstance(plugin, SpokenVoice, name)
+            for shared in ("speak", "_play", "prepare", "cancel", "stop", "_tell", "_still_making"):
+                self.assertNotIn(shared, type(plugin).__dict__, f"{name} has its own {shared}: it belongs in the base")
+
+
 class Spam(unittest.TestCase):
     def test_promotion_is_noticed(self):
         for text in ("Find me on Discord: someone123", "hey meet me on discord so we can talk better",

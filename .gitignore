@@ -24,6 +24,10 @@ ffmpeg/
 # (docs/NETWORK_FUNNEL.md). It is Python's, not ours, and it belongs to your PC only.
 outer_wall/
 
+# A plugin of your own that is for you alone (a folder in plugins/). Never shared, and the checks leave it
+# alone: add a line here for each one.
+makiyama_memory/
+
 # Python's temporary files
 __pycache__/
 *.pyc

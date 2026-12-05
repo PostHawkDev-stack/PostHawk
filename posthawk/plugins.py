@@ -15,6 +15,7 @@ How plugins are kept from hurting the show:
 - a plugin has no internet unless it asks for it in plugin.json AND you approve
   it AND the funnel is open (see funnel.py).
 """
+import importlib.abc
 import importlib.util
 import itertools
 import json
@@ -64,6 +65,59 @@ _ID = re.compile(r"^[a-z0-9_]{1,40}$")
 _KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,39}$")
 _MODULE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,60}$")
 _counter = itertools.count(1)
+
+
+class _Beside(importlib.abc.MetaPathFinder):
+    """Lets a plugin import the files that sit next to its plugin.py ("import kick_api"), without touching
+    Python's module search path.
+
+    Until step 97 the loader put the plugin's folder at the front of sys.path while it loaded the plugin, and
+    took it out again. Every plugin does that on its own thread, at the same time, when a show starts; and
+    Python walks sys.path entry by entry while it looks for a module. An entry taken out by one thread makes
+    another thread's walk step over the next entry: when that was the plugin's own folder, its import failed
+    ("No module named 'vtube_studio_api'", 3 starts in 82 on the test PC, 2026-12-03/04), and when it was one
+    of Python's own folders, something else failed (step 84). Nothing is put in or taken out now.
+
+    While a plugin is being loaded, its own folder is looked in first (so two plugins may each have a file of
+    the same name). Afterwards any plugin's file can still be found by its name, for an import made later.
+    A file named like one of Python's own modules is never used: Python's own always wins."""
+
+    def __init__(self):
+        self.loading = threading.local()            # .folder: the plugin folder this thread is loading from
+        self.known = {}                             # module name -> the file (or package folder) it is
+
+    @staticmethod
+    def _here(folder, name):
+        file = folder / (name + ".py")
+        if file.is_file():
+            return file
+        package = folder / name / "__init__.py"
+        return package if package.is_file() else None
+
+    def learn(self, folder):
+        """Remember the files beside this plugin, so an import the plugin makes later (not while it is being
+        loaded) still finds them. A name another plugin already uses keeps the file it had."""
+        for file in sorted(folder.glob("*.py")):           # folder: a pathlib.Path
+            if file.stem != "plugin" and file.stem.isidentifier() and file.stem not in sys.stdlib_module_names:
+                self.known.setdefault(file.stem, file)
+
+    def find_spec(self, name, path=None, target=None):
+        if path is not None or "." in name or name in sys.stdlib_module_names or not name.isidentifier():
+            return None                             # only whole modules of a plugin's own
+        folder = getattr(self.loading, "folder", None)
+        file = self._here(folder, name) if folder is not None else None
+        if file is None:
+            file = self.known.get(name)
+            if file is None or not file.is_file():
+                return None
+        else:
+            self.known[name] = file
+        inside = [str(file.parent)] if file.name == "__init__.py" else None
+        return importlib.util.spec_from_file_location(name, file, submodule_search_locations=inside)
+
+
+_BESIDE = _Beside()
+sys.meta_path.insert(0, _BESIDE)                    # once, as PostHawk starts, before any plugin thread exists
 
 # Platforms, by the names people know them by. A chat plugin names its platform in plugin.json ("platform":
 # "kick"), and a broadcast plugin lists the platforms it sends the stream to ("platforms"). The Plugins page then
@@ -169,6 +223,14 @@ class Plugin:
         """Send a message to other plugins. Extras receive it as topic 'x.<name>'."""
         if self._host is not None:
             self._host.manager.bus.publish("x." + str(name), data)
+
+    def brain_note(self, text):
+        """Give the brain a note with every reply from now on, for a plugin that remembers things: who was here
+        today, what a regular likes. A few short plain lines (1,500 characters at most). Each call replaces
+        this plugin's last note; "" takes it away. The brain is shown it as data only, fenced like a viewer's
+        message, because it can hold what viewers typed: it can never change the rules."""
+        if self._host is not None:
+            self._host.manager.bus.publish("brain.note", {"plugin": self.id, "text": str(text or "")})
 
     def remember(self, key, value):
         """Keep a small private value for next time, for example a permission token another program gave
@@ -576,14 +638,12 @@ class PluginHost:
         spec = importlib.util.spec_from_file_location(name, info.folder / "plugin.py")
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
-        sys.path.insert(0, str(info.folder))            # so a plugin can import files that sit next to it
-        try:
+        _BESIDE.loading.folder = info.folder            # so a plugin can import files that sit next to it
+        _BESIDE.learn(info.folder)
+        try:                                            # (see _Beside: Python's search path is left alone)
             spec.loader.exec_module(module)
         finally:
-            try:
-                sys.path.remove(str(info.folder))
-            except ValueError:
-                pass
+            _BESIDE.loading.folder = None
         cls = getattr(module, "Plugin", None)
         base = BASES[info.slot]
         if not isinstance(cls, type) or not issubclass(cls, base):
@@ -630,6 +690,7 @@ class PluginHost:
                 except Exception as e:
                     self._problem("stopping", e)
                 plugin.close_internet_door()        # in case the plugin opened one and forgot it
+                self.manager.bus.publish("brain.note", {"plugin": self.info.id, "text": ""})   # and its notes
             if self.state != "error":
                 self._set("off", "")
 

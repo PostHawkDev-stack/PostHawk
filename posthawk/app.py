@@ -57,7 +57,7 @@ class App:
                                  persona=lambda: self._persona, topic=lambda: self.topic, clock=clock,
                                  name=lambda: str((self.character or {}).get("name", "") or ""))
         self._box = self.bus.mailbox("director", ["audience.in", "brain.sentence", "brain.end", "voice.said",
-                                                  "vision.note", "control"], limit=5000)
+                                                  "vision.note", "brain.note", "control"], limit=5000)
         self._quit = threading.Event()
         self._thread = None
         # Every End / STOP EVERYTHING press raises this number. A Start carries the number it saw when it was

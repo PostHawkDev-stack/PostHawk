@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support.helpers import ROOT, wait_for      # noqa: E402
+from support.helpers import ROOT, private_folders, shipped, wait_for      # noqa: E402
 
 from posthawk.activity import ActivityLog       # noqa: E402
 from posthawk.bus import Bus                    # noqa: E402
@@ -107,8 +107,16 @@ VOICE = '''
 
 
 class Finding(unittest.TestCase):
+    def test_a_private_plugin_is_left_out_of_the_shipped_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / ".gitignore").write_text("# mine\nmodels/\nMy_Own/\n*.gguf\n", encoding="utf-8")
+            self.assertEqual(private_folders(tmp), {"models", "my_own"})
+            self.assertEqual(shipped(["studio", "my_own", "MY_OWN", "edge_voice"], tmp), ["edge_voice", "studio"])
+        self.assertEqual(shipped(["studio", "edge_voice"]), ["edge_voice", "studio"])     # the real list hides none
+
     def test_the_plugins_that_ship_with_posthawk_are_all_valid(self):
         found = {i.id: i for i in discover(ROOT / "plugins")}
+        found = {pid: found[pid] for pid in shipped(found)}     # not a private plugin of the owner's own
         self.assertEqual(sorted(found), ["creator_mic", "edge_voice", "elevenlabs_voice", "kick_chat", "kokoro_voice", "llama_brain", "piper_voice", "placeholder_brain", "practice_chat",
                                          "screen_vision", "studio", "twitch_chat", "vtube_studio", "windows_voice", "word_filter",
                                          "youtube_chat"])
@@ -181,6 +189,7 @@ class Finding(unittest.TestCase):
 
     def test_platforms_put_each_chat_beside_its_stream(self):
         found = {i.id: i for i in discover(ROOT / "plugins")}
+        found = {pid: found[pid] for pid in shipped(found)}     # not a private plugin of the owner's own
         studio = found["studio"]
         self.assertEqual(studio.platforms, [{"id": "kick", "name": "Kick", "switch": "kick_on"},
                                             {"id": "twitch", "name": "Twitch", "switch": "twitch_on"},
@@ -238,6 +247,67 @@ class Running(unittest.TestCase):
         count = len(s.posted)
         wait_for(lambda: False, 0.2)
         self.assertEqual(len(s.posted), count, "a stopped plugin must go quiet")
+
+    def test_a_plugins_note_for_the_brain_goes_out_and_is_taken_back_when_it_stops(self):
+        root = Path(tempfile.mkdtemp())
+        write_plugin(root, "keeper", "extra", """
+            from posthawk.plugins import Extra
+            class Plugin(Extra):
+                def start(self):
+                    self.brain_note("- Sam was here on Monday")
+        """)
+        s = Stage(root)
+        s.m.start_all()
+        self.assertTrue(wait_for(lambda: s.of("brain.note") != []))
+        self.assertEqual(s.of("brain.note")[0], {"plugin": "keeper", "text": "- Sam was here on Monday"})
+        s.m.stop_all()
+        self.assertTrue(wait_for(lambda: len(s.of("brain.note")) >= 2))
+        self.assertEqual(s.of("brain.note")[-1], {"plugin": "keeper", "text": ""}, "a stopped plugin leaves no note")
+
+    def test_files_beside_a_plugin_are_found_without_touching_pythons_search_path(self):
+        """2026-12-03/04, 82 runs of the checks in a row on the test PC: three times the VTube Studio plugin
+        could not start, "No module named 'vtube_studio_api'": its own file, right beside it. Every plugin's
+        thread put its folder into sys.path and took it out again as the show started, and a folder taken out
+        by one thread made another thread's search step over the next one."""
+        root = Path(tempfile.mkdtemp())
+        for n in range(12):
+            folder = write_plugin(root, f"mate{n}", "extra", f"""
+                import sys
+                from posthawk.plugins import Extra
+                import beside_{n}                                   # its own file
+                import shared_name                                  # every plugin here has one of these
+                import json                                         # Python's own, though a json.py sits beside
+                HERE = __file__.replace(chr(92), "/").rsplit("/", 1)[0]
+                class Plugin(Extra):
+                    def start(self):
+                        import later_{n}                            # asked for after loading: still found
+                        on_path = any(str(p).replace(chr(92), "/").rstrip("/") == HERE for p in sys.path)
+                        self.status(f"{{beside_{n}.WHO}} {{shared_name.WHO}} {{later_{n}.WHO}} "
+                                    f"{{hasattr(json, 'dumps')}} {{on_path}}")
+            """)
+            (folder / f"beside_{n}.py").write_text(f"WHO = 'beside{n}'\n", encoding="utf-8")
+            (folder / "shared_name.py").write_text(f"WHO = 'shared{n}'\n", encoding="utf-8")
+            (folder / f"later_{n}.py").write_text(f"WHO = 'later{n}'\n", encoding="utf-8")
+            (folder / "json.py").write_text("raise RuntimeError('a plugin file must never stand in for Python')\n",
+                                            encoding="utf-8")
+        before = list(sys.path)
+        for attempt in range(4):                                    # all twelve at once, four times over
+            s = Stage(root)
+            for n in range(12):
+                sys.modules.pop(f"beside_{n}", None)
+                sys.modules.pop(f"later_{n}", None)
+            sys.modules.pop("shared_name", None)
+            s.m.start_all()
+            self.assertTrue(wait_for(lambda: all(h.state in ("ready", "error") for h in s.m.hosts.values())))
+            said = {pid: (h.state, h.message) for pid, h in s.m.hosts.items()}
+            s.m.stop_all()
+            for n in range(12):
+                state, message = said[f"mate{n}"]
+                self.assertEqual(state, "ready", f"attempt {attempt}: {message}")
+                mine, shared, later, real_json, on_path = message.split()
+                self.assertEqual((mine, later, real_json, on_path), (f"beside{n}", f"later{n}", "True", "False"))
+                self.assertTrue(shared.startswith("shared"))
+            self.assertEqual(sys.path, before, "loading plugins leaves Python's search path exactly as it was")
 
     def test_a_setting_saved_live_reaches_the_running_plugin(self):
         root = Path(tempfile.mkdtemp())

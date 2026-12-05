@@ -1,7 +1,7 @@
 """Installing the AI Python (tools/install_ai_python.py), with stand-ins for every program it runs and for the
 download, so nothing here goes online: a fresh install with and without an NVIDIA card, an ai_python that is
 already there (only what is missing is added, nothing is replaced), saying no, Python 3.12 missing (downloaded
-from python.org and checked against its MD5 sum, or refused when the file differs), and pip failing.
+from python.org and checked against its SHA-256 sum, or refused when the file differs), and pip failing.
 One more check runs every AI plugin's own --check with this Python. Standard library only."""
 import hashlib
 import json
@@ -190,14 +190,17 @@ class Installing(unittest.TestCase):
         def fetch(url, target, out):
             self.assertEqual(url, "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe")
             Path(target).write_bytes(fake_installer)
-        old = ins.PYTHON_MD5
+        old = ins.PYTHON_SHA256
+        self.assertRegex(old, r"^[0-9a-f]{64}$", "a whole SHA-256 sum, not the weaker MD5")
+        self.assertFalse(hasattr(ins, "PYTHON_MD5"))
         try:
             run = Pretend(self.root, python312=False)                    # a file that differs: never run
             i, said, asked = installer(self.root, run, answers=("y", "y"), fetch=fetch)
             self.assertEqual(i.main(), 1)
-            self.assertIn("its MD5 sum differs", "\n".join(said))
+            self.assertIn("its SHA-256 sum differs", "\n".join(said))
             self.assertFalse(any("python-3.12.10" in c[0] for c in run.ran))
-            ins.PYTHON_MD5 = hashlib.md5(fake_installer).hexdigest()    # the published file: installed, used
+            ins.PYTHON_SHA256 = hashlib.sha256(fake_installer).hexdigest()    # the published file: installed, used
+            self.assertNotEqual(ins.PYTHON_SHA256, old)
             run = Pretend(self.root, python312=False)
             i, said, asked = installer(self.root, run, answers=("y", "y"), fetch=fetch)
             self.assertEqual(i.main(), 0, said)
@@ -212,7 +215,7 @@ class Installing(unittest.TestCase):
             self.assertEqual(i.main(), 1)
             self.assertIn("https://www.python.org/downloads/", "\n".join(said))
         finally:
-            ins.PYTHON_MD5 = old
+            ins.PYTHON_SHA256 = old
 
     def test_pip_failing_is_said_plainly(self):
         run = Pretend(self.root, pip_fails=True)

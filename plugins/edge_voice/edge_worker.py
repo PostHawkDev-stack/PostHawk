@@ -12,7 +12,6 @@ A quick health check, by hand (shows whether edge-tts loads; it does not go onli
 import array
 import asyncio
 import itertools
-import math
 import re
 import subprocess
 import sys
@@ -24,8 +23,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from posthawk import helper                     # noqa: E402
+from posthawk.voice_sound import FRAME_SECONDS, loudness, pcm16      # noqa: E402 (shared by every voice)
 
-FRAME_SECONDS = 0.024                           # one mouth value per 24 milliseconds of sound
 RATE = 24000                                    # Microsoft's voices are 24,000 samples a second
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 TIMEOUTS = {"connect_timeout": 10, "receive_timeout": 30}
@@ -46,39 +45,6 @@ def plain_words(text):
     sent no sound back, which some symbols and emoji cause)."""
     words = re.sub(r"[^\w\s.,!?'-]", " ", str(text))
     return re.sub(r"\s+", " ", words).strip()
-
-
-def pcm16(floats, volume=1.0):
-    """The sound as 16-bit samples for a WAV file, at `volume` (0 to 1), clipped so it never crackles."""
-    v = min(max(float(volume), 0.0), 1.0)
-    out = array.array("h", [int(32767 * (1.0 if x > 1.0 else -1.0 if x < -1.0 else x)) for x in (s * v for s in floats)])
-    if sys.byteorder == "big":
-        out.byteswap()                          # WAV files are little-endian
-    return out.tobytes()
-
-
-def loudness(floats, rate, frame=FRAME_SECONDS, span_db=22.0, floor_db=-52.0):
-    """How wide the mouth should be: one number (0 closed to 1 wide open) per `frame` seconds of sound
-    (the same measure as the Kokoro voice's)."""
-    n = max(1, int(round(rate * frame)))
-    count = len(floats) // n
-    if count == 0:
-        return []
-    dbs = []
-    for i in range(count):
-        part = floats[i * n:(i + 1) * n]
-        dbs.append(10.0 * math.log10(sum(x * x for x in part) / n + 1e-12))
-    voiced = sorted(d for d in dbs if d > floor_db)
-    if not voiced:
-        return [0.0] * count
-    k = (len(voiced) - 1) * 0.92
-    lo, hi = math.floor(k), math.ceil(k)
-    ref = voiced[lo] + (voiced[hi] - voiced[lo]) * (k - lo)
-    levels = []
-    for d in dbs:
-        x = 0.0 if d <= floor_db else min(max((d - (ref - span_db)) / span_db, 0.0), 1.0) ** 0.9
-        levels.append(round(x, 3))
-    return levels
 
 
 def load_edge_tts():

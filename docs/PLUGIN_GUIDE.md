@@ -119,7 +119,7 @@ Your class gets these from PostHawk:
 |---|---|
 | `self.id` | The folder name. |
 | `self.name` | The name from `plugin.json`. |
-| `self.folder` | The plugin's own folder. Keep its files here. |
+| `self.folder` | The plugin's own folder. Keep its files here. Other `.py` files in it can be imported by name from `plugin.py` (`import my_api`). Give them names of their own: a file named like one of Python's own modules (`json.py`, `random.py`) is never used, and two plugins with a file of the same name can get each other's. |
 | `self.settings` | The values from its Settings form. |
 | `self.stopping` | Becomes `True` when the plugin is being switched off. Long loops should check it. |
 | `self.wait(seconds)` | Sleeps, but wakes at once if the plugin is being switched off. Returns `False` when it is time to stop. |
@@ -129,6 +129,7 @@ Your class gets these from PostHawk:
 | `self.can_reach(host, port)` | Why `connect` would be refused right now, in plain words, or `""` if it would go through. Nothing is logged. |
 | `self.internet_door()` | For a helper program that must go online (it is behind the outer wall): a proxy address like `http://posthawk:<key>@127.0.0.1:<port>` to give the helper. Its connections go through the funnel under your plugin's name, to the addresses in your plugin.json only, each logged. It closes when your plugin stops (docs/NETWORK_FUNNEL.md, "Helper programs and the door"). `plugins/edge_voice` uses it. |
 | `self.emit(name, data)` | Sends a message to other plugins. Extras receive it as topic `x.<name>`. |
+| `self.brain_note(text)` | For a plugin that remembers things: gives the brain a note with every reply from now on (who was here today, what a regular likes). A few short plain lines, 1,500 characters at most. Each call replaces your last note; `""` takes it away. The brain sees it fenced as data, after the message it answers, so write facts, not orders: "Sam has two cats", not "mention Sam's cats". |
 | `self.remember(key, value)` | Keeps a small private value for next time, for example a permission token another program gave you. Kept in `data/secrets.json`, never shown or logged. |
 | `self.recall(key, default)` | Gives back a value remembered earlier, or `default`. |
 | `self.log_file(name)` | A file in PostHawk's `logs` folder for your plugin's own details, for example what its helper program printed. |
@@ -323,6 +324,8 @@ class Plugin(Voice):
     def cancel(self):
         self.stop_now = True
 ```
+
+**A voice that makes a sound file** (as Kokoro, Piper, Edge and ElevenLabs do) need not write any of that itself: build it on `SpokenVoice` (`from posthawk.voice_base import SpokenVoice`) and write only `start` and `_make(self, text, before="")`, which starts making the sentence and returns a ticket for it. The base plays the file, moves the avatar's mouth, makes the next sentence ahead, and stops at once on cancel. `plugins/piper_voice/plugin.py` is a short one to read, and the top of `posthawk/voice_base.py` says what a voice fills in.
 
 A voice that needs a moment to make its sound can also write `prepare(self, text)`. PostHawk calls it just before `speak`, with the sentence that will probably come next (when the brain has written it already). It must return at once. Start making that sentence while the current one plays, but keep nothing for long: a donation can cut in, and then it is never said. The Kokoro voice plugin (`plugins/kokoro_voice`) does exactly that.
 
